@@ -1,0 +1,1 @@
+{"n_heads": 8, "value_l1_penalty_coef": 1e-05, "end_penalty_coef": 0.001, "epoch_start": 10, "epoch_end": 40, "n_neighbors": 50, "penalty_flavor": "linear"}
