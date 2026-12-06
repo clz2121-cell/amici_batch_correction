@@ -1,4 +1,3 @@
-cat > validation/sidd/README.md <<'EOF'
 # AMICI Batch Correction: Experimental Validation
 
 ## Experiments
@@ -39,4 +38,3 @@ split and interaction manifests in their expected locations.
 
 See experiments/carly_twoslice/README.md for the
 two-slice experimental protocol and hyperparameters.
-EOF
