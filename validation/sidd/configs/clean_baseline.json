@@ -1,0 +1,31 @@
+{
+  "amici_repository": "https://github.com/azizilab/amici",
+  "amici_commit": "ea78c1854f8d7496b8da1a0e731accf6e0a3c21a",
+  "dataset": "data/raw/breast_cancer_42.h5ad",
+  "dataset_source": "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/breast_cancer_42.h5ad",
+  "dataset_sha256": "264fa1445dbd871ae46eb10efde8c471f87b1180c7f40cea369b21228358f40c",
+  "seed": 42,
+  "expression": "X (original subtype-normalized log1p; unchanged)",
+  "n_neighbors": 50,
+  "model": {
+    "n_heads": 14,
+    "value_l1_penalty_coef": 1e-05
+  },
+  "penalty": {
+    "start_val": 1e-06,
+    "end_val": 1e-05,
+    "epoch_start": 15,
+    "epoch_end": 30,
+    "flavor": "linear"
+  },
+  "training": {
+    "max_epochs": 400,
+    "batch_size": 256,
+    "lr": 0.001,
+    "early_stopping_patience": 20,
+    "accelerator": "mps",
+    "devices": 1
+  },
+  "validation": "fixed seeded 10% of original non-test cells, matching upstream stopping split",
+  "evaluation": "held-out receivers, full-tissue expression context as in upstream"
+}
