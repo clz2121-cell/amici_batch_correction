@@ -1,0 +1,113 @@
+{
+  "dataset": {
+    "file": "data/raw/breast_cancer_42.h5ad",
+    "sha256": "264fa1445dbd871ae46eb10efde8c471f87b1180c7f40cea369b21228358f40c",
+    "md5": "0af1f4e4ca94eca545afb6aaf53a56a8",
+    "paper_reference_md5": "1e185c0bddb7795d30e8729d289ad8d3",
+    "matches_paper_reference": false,
+    "source_files": {
+      "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/breast_cancer_42.h5ad": {
+        "sha256": "264fa1445dbd871ae46eb10efde8c471f87b1180c7f40cea369b21228358f40c",
+        "bytes": 28937084
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/GSM7782698_count_raw_feature_bc_matrix.h5": {
+        "sha256": "987a682cd4de072624e8fcdbfa340e3f2b1ed1236c4f71200b6c6eac8eec9fce",
+        "bytes": 148916296
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/41467_2023_43458_MOESM4_ESM.xlsx": {
+        "sha256": "6e37fdc3e2d53441e1f13a337f906756ff4379807af53054a55e790cb6e17d97",
+        "bytes": 39187032
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/xenium_rep1_io.h5ad": {
+        "sha256": "ca7c860523911d0f726cfaf6493b16418769159a7cefe81c65a437504f3a317c",
+        "bytes": 133403758
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/data/scvi_model/model.pt": {
+        "sha256": "a2a7d26365fb12f871fd8abbea3087bfc773a9537cec438cc6b75fd8497d2936",
+        "bytes": 1584730
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/data/source/xenium_sample1_rep1_filtered_2025-05-01.h5ad": {
+        "sha256": "60fd7f424a0c323f67d502db3584eafc58f7c2a791ca1e1e4f7a001eeffa6c13",
+        "bytes": 381120856
+      },
+      "/Users/siddharthareddy/Desktop/Developer/amici/prepare_xenium_input.py": {
+        "sha256": "303145c8a8dd94d42b20ccfd75b7ab5fa4f9af5f3a92eae79ec57913db161334",
+        "bytes": 2855
+      }
+    },
+    "previous_experiment_manifest": {
+      "path": "/Users/siddharthareddy/Desktop/Developer/amici/benchmarks/batch_diagnostic/datasets/matched_controls_v1/manifest.json",
+      "sha256": "1b5165efe02b80a816ae1f8d48f2e2d78997d8d807df0778ac1544d93800886e"
+    },
+    "expression": "original subtype-normalized log1p X; raw synthetic counts in layers/counts",
+    "source_coordinates_and_cell_types_match_exactly": true,
+    "source_sample_counts": {
+      "0": 38845
+    },
+    "original_spatial_source_and_annotation_transformation_verified": true,
+    "spatial_annotation_key": "predictions_resolvi_proseg",
+    "source_scvi_gene_order_matches": true,
+    "historical_generation_commit_verified": false,
+    "historical_generation_execution_log_found": false
+  },
+  "amici": {
+    "repository": "https://github.com/azizilab/amici",
+    "commit": "ea78c1854f8d7496b8da1a0e731accf6e0a3c21a",
+    "upstream_clean": true,
+    "installed_package_path": "/Users/siddharthareddy/Desktop/Developer/amici-batch-effects/.venv/lib/python3.11/site-packages/amici",
+    "installed_package_matches_pinned_source": true,
+    "installed_source_sha256": {
+      "__init__.py": "66a674f0a187ec2902a2082e1483d58969797c6845a0171298886b265b5a1baf",
+      "_alt_module.py": "bfd45a7073fadfbf19db289ba26f39319fcd8517bc83f3bb4c6eee87564ff065",
+      "_anndataloader.py": "53c6a4ff75bb71b09b02ff6152448697a605dcdc9d9545e2e5b6eb7ffef6bdce",
+      "_anntorchdataset.py": "4273eb8e039132cbeaa79ef3b7f45682cc317a6f6779685be68000df15ee423e",
+      "_components.py": "f54812bf6b1c8b29dd8b2093c1bfe15332cd8a4755058e9a8586ef21139d9243",
+      "_constants.py": "93a4979981ed47f9c24ed081c68ead2a3115937f734f0a347c87a1e22011b43d",
+      "_model.py": "e73159409a00269b6e9a8b614d7a09e72634841b2914ff04cceb665a3f578400",
+      "_module.py": "f87269486db51dc46a5dd8dc8fcced49ecf02580c25c32441bb15dd662864de7",
+      "_unimodal_module.py": "4a019b4f8ad9da459c7041ec78940845ff55d134f72b2f82ee8a146fe7c5e99c",
+      "_utils.py": "b6723f867e995cf8aa72d40348f00cf31f96853531bdba342e195452f79a8742",
+      "_wandb_training_mixin.py": "77aeffd24b6443b3a3a2a8fa5b1ffddaf77d5a850b3c649abceb68c4b4699215",
+      "_wandb_trainrunner.py": "02a6dedf371a8adaac3ccbe6d3eebf8b3cd81f6f3c86c3b4872a0a8fef13c21f",
+      "callbacks/__init__.py": "aec06cdd6e6696035347318bd487f7e7639b5e503874f91fa47d5d697ec0698b",
+      "callbacks/_callbacks.py": "ce4b6c9ecc8cd1d81a8097f5e626dc3b3927f8ffed59a819afdb7884a38f83f8",
+      "interpretation/__init__.py": "ccb90d0caf50798bbb896ae5d1e329ebe8a5a44c2d733ecf54e1a16e32d27c42",
+      "interpretation/_ablation_module.py": "ad637b134530fd882e8a81f22449f65d646ef846f00abc0c67954e10ea01e746",
+      "interpretation/_attention_module.py": "a4486cde247cc63f0f4afcdcb93f0b1ac9a081baa79901367dbb526780ad30ba",
+      "interpretation/_counterfactual_attention_module.py": "ffff443488915d4111b46a7a2dc8d6cd75cbe47fba873182a0d2094837302632",
+      "interpretation/_explained_variance_module.py": "96bb2a17800aaed761a142551e8f43b77d31dfe997545bd8b0077b9e2e19887e",
+      "interpretation/_utils.py": "a04b40030a8ffec3a7b3942e65846e2b697f89f3540e2861e34302c70ca67d1e",
+      "tools/__init__.py": "fa2920aa73e3311cc2c5086c372979a5c7a3a9df20ba03135e0406bb0da37a36",
+      "tools/_data_utils.py": "73f8c0bc73b6b5b4edc15f43f45c4a74d34bb43a20acb5db3258f5418150283a"
+    },
+    "reference_sha256": {
+      "examples/basic_usage.ipynb": "56bf42f461fc01fbd232e42580c48d81045b77c67047a27e5c9ad6dac15e86f9",
+      "benchmarks/generate_realistic_dataset.py": "d51e80912961c11189b443231b2392caafef82e221ca99f403c3b8cc45559bb2",
+      "benchmarks/train_amici_model.py": "d82fd68e72f6a452fb2a0acc87d965f7cea593d8aa06fe6c09546a3d2adbb1eb",
+      "benchmarks/amici_benchmark_utils.py": "48af40f237e3f05208754f82bc32361a07aa38e70365b275c9b8b62bb30ffb76",
+      "benchmarks/benchmark_utils.py": "0bee0e9e25533fe688f578ae37d82c5a0b33e4a123038e0ec5db4c44a413d922",
+      "reproducibility/benchmarks/fig2_realistic_benchmark_config.yaml": "dbd943b1ec633b29c8bc0ea6ef1e0e43d6afb5c69ca32cc733837c06a44a0243"
+    }
+  },
+  "environment": {
+    "python": "3.11.7 (main, Dec 15 2023, 12:09:56) [Clang 14.0.6 ]",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "executable": "/Users/siddharthareddy/Desktop/Developer/amici-batch-effects/.venv/bin/python",
+    "torch": "2.14.1",
+    "mps_available": true
+  },
+  "splits_sha256": "ce99543f9981b9a5b2813415ecddd5dbe3e9af7c3e960f368ffdd30059b85fe0",
+  "ground_truth_sha256": {
+    "gene_labels.csv": "1ecd4a16401392cd274cc5b8e55ed9b257120cb53528166d91ac8319de7f6910",
+    "sender_labels.csv.gz": "37f4d0823b582fb7e4aee914269ba568dddb0efd1203674214eb944596e9bf94",
+    "receiver_labels.csv": "5e5c7107059c642b52e6269a05f8f01757e05b8211b1a0c8837fe9621d00265e"
+  },
+  "limitations": [
+    "Different file from paper benchmark",
+    "No independent sample/donor labels",
+    "Myoepi subtypes share the source expression pool",
+    "126 zero-count cells retained",
+    "Source Flex cell identities not retained",
+    "Historical generation environment not recorded"
+  ]
+}
