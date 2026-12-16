@@ -6,21 +6,21 @@ You don't run these scripts directly. The experiment runners in `experiments/` c
 
 ## Files
 
-| File | Role | Changed? |
-|---|---|---|
-| `train_amici_model.py` | Hyperparameter sweep + training; keeps the best model by test reconstruction loss | Yes (1 line, see below) |
-| `amici_model_select.py` | Chooses which model class the scripts use (see below) | Ours, not in the AMICI repo |
-| `gpu_utils.py` | Picks a free GPU | No |
-| `benchmark_utils.py` | Ground-truth and precision-recall helpers | No |
-| `amici_benchmark_utils.py` | Extracts AMICI's scores for each task | No |
-| `gene_task/generate_gt_gene_scores.py` | Ground truth: genes that change in interacting receivers | No |
-| `gene_task/generate_amici_scores.py` | AMICI's gene scores | Yes (1 line) |
-| `gene_task/generate_amici_pr.py` | Precision-recall / AUPRC | No |
-| `neighbor_interaction_task/generate_gt_neighbor_interaction_scores.py` | Ground truth: which neighbor pairs interact | No |
-| `neighbor_interaction_task/generate_amici_scores.py` | AMICI's neighbor-interaction scores | Yes (1 line) |
-| `receiver_subtype_task/generate_gt_receiver_subtype_scores.py` | Ground truth: which receivers are the interacting subtype | No |
-| `receiver_subtype_task/generate_amici_scores.py` | AMICI's receiver-subtype scores | Yes (1 line) |
-| `receiver_subtype_task/generate_amici_pr.py` | Precision-recall / AUPRC | No |
+| File | Role |
+|---|---|
+| `train_amici_model.py` | Hyperparameter sweep + training; keeps the best model by test reconstruction loss |
+| `amici_model_select.py` | Chooses which model class the scripts use (see below) |
+| `gpu_utils.py` | Picks a free GPU |
+| `benchmark_utils.py` | Ground-truth and precision-recall helpers |
+| `amici_benchmark_utils.py` | Extracts AMICI's scores for each task |
+| `gene_task/generate_gt_gene_scores.py` | Ground truth: genes that change in interacting receivers |
+| `gene_task/generate_amici_scores.py` | AMICI's gene scores |
+| `gene_task/generate_amici_pr.py` | Precision-recall / AUPRC |
+| `neighbor_interaction_task/generate_gt_neighbor_interaction_scores.py` | Ground truth: which neighbor pairs interact |
+| `neighbor_interaction_task/generate_amici_scores.py` | AMICI's neighbor-interaction scores |
+| `receiver_subtype_task/generate_gt_receiver_subtype_scores.py` | Ground truth: which receivers are the interacting subtype |
+| `receiver_subtype_task/generate_amici_scores.py` | AMICI's receiver-subtype scores |
+| `receiver_subtype_task/generate_amici_pr.py` | Precision-recall / AUPRC |
 
 The precision-recall for the neighbor-interaction task is computed by the experiment runner itself, so no `_pr.py` script is needed for that task.
 
