@@ -6,7 +6,7 @@ AMICI predicts each cell's expression as its cell type's baseline plus a neighbo
 
 | Folder | Model | Per-batch baseline | Residual centering | Neighbor input centering |
 |---|---|:---:|:---:|:---:|
-| [`batch_baseline/`](batch_baseline/README.md) | AMICIBaseline | ✓ | | |
+| [`baseline/`](baseline/README.md) | AMICIBaseline | ✓ | | |
 | [`residual_centering/`](residual_centering/README.md) | [model name] | [✓] | ✓ | |
 | [`input_centering/`](input_centering/README.md) | [model name] | | | ✓ |
 | [`[folder]/`]([folder]/README.md) | [model name, e.g. baseline + residual + input centering] | [✓] | [✓] | [✓] |

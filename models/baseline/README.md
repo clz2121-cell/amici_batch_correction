@@ -20,7 +20,7 @@ When slices are trained together, the original AMICI has one baseline per cell t
 ## Usage
 
 ```python
-import sys; sys.path.insert(0, "models/batch_baseline")
+import sys; sys.path.insert(0, "models/baseline")
 from amici_batch_baseline import AMICIBaseline
 
 AMICIBaseline.setup_anndata(adata, batch_key="batch", labels_key="leiden", coord_obsm_key="spatial")
