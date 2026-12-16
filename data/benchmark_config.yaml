@@ -3,6 +3,9 @@
 # datasets, trained on a single held-out test split. Loaded by default by the Snakefile:
 #   snakemake --use-conda --cores <N>
 # The spatial cross-validation run (Fig S35a) lives in benchmark_config_cv.yaml; keep the two separate.
+
+# Copied from the AMICI repo (benchmarks/benchmark_config.yaml).
+# Our scripts only use datasets.3ct_dataset_2way.gt_interactions (read by generate_two_slice.py).
 dir_path: "data/"
 results_path: "results/"
 
