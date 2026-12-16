@@ -23,7 +23,7 @@ The exact datasets used in the report are on Google Drive, so you can reproduce 
 
 **https://drive.google.com/drive/folders/1FAtekz_al4y45TiHhU1L6tyRkc2gs7_R?usp=drive_link**
 
-The folder has the clean and induced datasets for the 4 dataset seeds we ran: [seed list].
+The folder has the clean and induced datasets for the 4 dataset seeds we ran: 40, 41, 42, 43.
 
 To use them, download the files into `data/generated/`, the folder the training scripts expect:
 
