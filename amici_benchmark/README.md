@@ -2,7 +2,7 @@
 
 This folder holds the parts of the AMICI authors' benchmark that our experiments use: model training plus the three downstream evaluation tasks (gene, neighbor interaction and receiver subtype). It is copied from [azizilab/amici](https://github.com/azizilab/amici), `benchmarks/` folder, at commit [`12e016d`](https://github.com/azizilab/amici/tree/12e016d31c3cb8457befef7d3ae258e83689e68e/benchmarks), which is the commit our environment installs. The AMICI code is licensed CC BY-NC 4.0.
 
-You don't run these scripts directly. The experiment runners in `experiments/` call them in order, passing each one its inputs and outputs the way the authors' Snakemake pipeline would.
+You don't run these scripts directly. The experiment runners in `experiments/3ct/` call them in order, passing each one its inputs and outputs the way the authors' Snakemake pipeline would.
 
 ## Files
 
@@ -43,13 +43,11 @@ from amici import AMICI
 
 was replaced with an import of `AMICI` from `amici_model_select.py`. This lets the same benchmark code run either the original model or a batch-aware one.
 
-`amici_model_select.py` decides which class to use from environment variables:
+`amici_model_select.py` returns the original AMICI by default. It can also load a batch-aware `AMICIBatch` model, when the `AMICI_BATCH_KEY` environment variable is set, but none of the results in this repo use that option:
 
-| `AMICI_BATCH_KEY` | Model used |
-|---|---|
-| not set (default) | The original AMICI, unchanged |
-| set (e.g. `batch`) | `AMICIBatch` from `amici_batch.py`, with the slice column given by this variable. Other settings: `AMICI_BATCH_VARIANT` (`both` by default, or `idea1`, `idea2`, `baseline`, `baseline_inputs`), `AMICI_BATCH_KAPPA` (default 10), and `AMICI_BATCH_DIR`, the folder holding `amici_batch.py` (default `~/batch_correction`) |
+- **Original AMICI runs** (`experiments/3ct/run_amici_pipeline.py`) leave `AMICI_BATCH_KEY` unset, so the scripts use the original AMICI.
+- **AMICIBaseline runs** (`experiments/3ct/run_amici_baseline.py --model baseline`) swap in `AMICIBaseline` from `models/baseline/` directly, so the scripts use it in place of AMICI.
 
-For the original AMICI runs, leave `AMICI_BATCH_KEY` unset. The AMICIBaseline runs don't use this switch: the experiment runner swaps in `AMICIBaseline` itself when given `--model baseline`.
+Either way, both models are trained and evaluated by exactly the same scripts.
 
 Apart from these four files, every script in this folder is identical to the AMICI repo at `12e016d`.
