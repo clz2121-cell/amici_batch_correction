@@ -25,7 +25,7 @@ amici-batch-correction/
 ├── configs/             # one YAML config per experiment
 ├── scripts/             # data generation, sweeps, training, evaluation
 ├── notebooks/           # exploration and final figure notebooks
-├── data/                # not tracked; see data/README.md
+├── data/                # one subfolder per dataset (3ct/, xenium/, merfish/); see data/README.md
 ├── results/
 │   ├── metrics/         # per-run metric CSVs (tracked)
 │   ├── figures/         # figures used in the report (tracked)
@@ -48,26 +48,26 @@ Tested with Python 3.11, PyTorch 2.15.0 (CPU build), amici-st (commit `12e016d`)
 
 ## Data
 
-The generated datasets are not stored in git. You can either download the datasets we used from Google Drive, or regenerate them with the scripts in `data/`. Both options are described in [`data/README.md`](data/README.md).
+The generated datasets are not stored in git. You can either download the datasets we used from Google Drive, or regenerate them with the scripts in `data/3ct/`. Both options are described in [`data/3ct/README.md`](data/3ct/README.md).
 
 The semi-synthetic datasets are built from the **10x Genomics Fresh 68k PBMC** dataset, which the generation script downloads automatically.
 
 | Dataset | Use | Source |
 |---|---|---|
-| 3-cell-type two-slice (semi-synthetic) | Main benchmark, clean vs. induced batch effect | [`data/README.md`](data/README.md) |
-| Xenium breast cancer | Real-data application | [link] |
-| MERFISH [tissue] | Real-data application | [link] |
+| 3-cell-type two-slice (semi-synthetic) | Main benchmark, clean vs. induced batch effect | [`data/3ct/`](data/3ct/README.md) |
+| Xenium breast cancer | Real-data application | `data/xenium/` |
+| MERFISH [tissue] | Real-data application | `data/merfish/` |
 
 ## Quick start
 
 Generate one clean two-slice dataset and induce a batch effect in slice B (run from the repo root):
 
 ```bash
-python data/generate_two_slice.py --seed 40
-python data/induce_batch.py data/generated/3ct_twoslice_40.h5ad
+python data/3ct/generate_two_slice.py --seed 40
+python data/3ct/induce_batch.py data/3ct/generated/3ct_twoslice_40.h5ad
 ```
 
-This writes `data/generated/3ct_twoslice_40.h5ad` (clean) and `data/generated/3ct_twoslice_40_induced.h5ad` (batch effect). To make another dataset, rerun both commands with a different `--seed`.
+This writes `data/3ct/generated/3ct_twoslice_40.h5ad` (clean) and `data/3ct/generated/3ct_twoslice_40_induced.h5ad` (batch effect). To make another dataset, rerun both commands with a different `--seed`.
 
 We ran the experiments on 4 dataset seeds: [seed list].
 

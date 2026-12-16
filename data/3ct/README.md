@@ -1,6 +1,6 @@
-# Data
+# 3-cell-type two-slice dataset (semi-synthetic)
 
-Generated datasets (`.h5ad`) are **not** tracked in git. This folder holds the scripts that build the semi-synthetic two-slice datasets and explains how to regenerate them.
+Generated datasets (`.h5ad`) are **not** tracked in git. This folder holds the scripts that build the semi-synthetic 3-cell-type two-slice datasets and explains how to regenerate them.
 
 All commands below are run from the **repository root**.
 
@@ -15,7 +15,7 @@ All commands below are run from the **repository root**.
 | `gpu_utils.py` | Optional GPU selection helper from the AMICI repo |
 | `inspect_gene_task.py` | Exploratory: inspects the gene-level downstream task |
 
-`generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from its own folder (`data/`), so keep these files together.
+`generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from its own folder (`data/3ct/`), so keep these files together.
 
 ## Download the datasets used in our experiments
 
@@ -23,12 +23,12 @@ The exact datasets used in the report are on Google Drive, so you can reproduce 
 
 **https://drive.google.com/drive/folders/1FAtekz_al4y45TiHhU1L6tyRkc2gs7_R?usp=drive_link**
 
-The folder has the clean and induced datasets for the 4 dataset seeds we ran: 40, 41, 42, 43.
+The folder has the clean and induced datasets for the 4 dataset seeds we ran: [seed list].
 
-To use them, download the files into `data/generated/`, the folder the training scripts expect:
+To use them, download the files into `data/3ct/generated/`, the folder the training scripts expect:
 
 ```
-data/generated/
+data/3ct/generated/
 ├── 3ct_twoslice_<seed>.h5ad           # clean
 ├── 3ct_twoslice_<seed>_induced.h5ad   # batch effect in slice B
 └── ...
@@ -61,10 +61,10 @@ Each slice gets its own train/test split (test = the strip 900 < x < 1100 within
 ### Step 1: Generate the clean data
 
 ```bash
-python data/generate_two_slice.py --seed 40
+python data/3ct/generate_two_slice.py --seed 40
 ```
 
-Outputs in `data/generated/`:
+Outputs in `data/3ct/generated/`:
 - `3ct_twoslice_40.h5ad`: the two-slice dataset (20,000 cells per slice)
 - `3ct_twoslice_40_pp.h5ad`: the clustered PBMC data both slices were sampled from
 - `3ct_twoslice_40_meta.json`: the settings and interactions used
@@ -76,7 +76,7 @@ Options:
 | `--seed` | 40 | Dataset seed |
 | `--cells-per-slice` | 20000 | Cells per slice |
 | `--gap` | 1000 | Empty space between the slices along x |
-| `--out-dir` | `data/generated/` | Output folder |
+| `--out-dir` | `data/3ct/generated/` | Output folder |
 | `--name` | `3ct_twoslice` | Output file prefix |
 | `--pbmc` | none | Path to a local PBMC `.h5ad` |
 | `--max-tries` | 10 | Clustering retries if the DEG check fails |
@@ -87,7 +87,7 @@ Without `--force`, the script refuses to overwrite an existing dataset, and it r
 ### Step 2: Induce the batch effect
 
 ```bash
-python data/induce_batch.py data/generated/3ct_twoslice_40.h5ad
+python data/3ct/induce_batch.py data/3ct/generated/3ct_twoslice_40.h5ad
 ```
 
 The script runs PCA on the clean expression to get the PC1 gene loadings and PC1's standard deviation. Then it shifts every slice-B cell of each cell type along PC1 by the same amount. Slice A, labels, positions, the train/test split and `layers["counts"]` are untouched; only `X` changes. Every slice-B cell of a type gets the same shift, so the shift carries no information about neighbors: any interaction AMICI attributes to it is spurious.
@@ -112,8 +112,8 @@ Options:
 To make another dataset, run Steps 1 and 2 again with a new `--seed`, and use that seed in the induce command's file name. For example, seed 123:
 
 ```bash
-python data/generate_two_slice.py --seed 123
-python data/induce_batch.py data/generated/3ct_twoslice_123.h5ad
+python data/3ct/generate_two_slice.py --seed 123
+python data/3ct/induce_batch.py data/3ct/generated/3ct_twoslice_123.h5ad
 ```
 
 This writes `3ct_twoslice_123.h5ad` and `3ct_twoslice_123_induced.h5ad`, so datasets from different seeds sit side by side without overwriting each other.
@@ -126,7 +126,7 @@ Notes:
 ## Expected output
 
 ```
-data/generated/
+data/3ct/generated/
 ├── 3ct_twoslice_<seed>.h5ad                  # clean
 ├── 3ct_twoslice_<seed>_pp.h5ad               # clustered PBMC data
 ├── 3ct_twoslice_<seed>_meta.json
