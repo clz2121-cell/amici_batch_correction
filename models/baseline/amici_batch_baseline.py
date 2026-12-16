@@ -8,18 +8,10 @@ AMICI itself is not edited.
     AMICIBaseline:    prediction_c = mu_{b,t}   + r(c)
 
   mu_t      pooled mean of cell type t over all slides (AMICI's baseline)
-  mu_{b,t}  mean of cell type t on slide b, shrunk toward mu_t for small groups:
-                mu_{b,t} = mu_t + s_{b,t} (xbar_{b,t} - mu_t),   s_{b,t} = n_{b,t} / (n_{b,t} + kappa)
+  mu_{b,t}  raw mean of cell type t on slide b (training cells), no shrinkage;
+            falls back to mu_t if type t has no cells on slide b
   r(c)      AMICI's neighborhood residual (attention over neighbors), completely unchanged
 
-Not included (see amici_batch.py for these):
-  - residual centering   (r is NOT forced to average 0 within each (slide, type) group)
-  - input centering      (neighbors enter the neighbor MLP as raw x_j, no cell-type embedding)
-
-Because r is not centered, attention can still learn to add a group-wide shift back in; the
-baseline removes the shift from the starting point but does not enforce it.
-
-Requires a batch column registered with setup_anndata(..., batch_key="slice_id").
 """
 from __future__ import annotations
 
@@ -44,7 +36,7 @@ class AMICIBaselineModule(AMICIModule):
         n_labels: int,
         empirical_ct_means: torch.Tensor,   # n_labels x n_genes            (mu_t)
         n_batch: int,
-        empirical_bt_means: torch.Tensor,   # n_batch x n_labels x n_genes  (mu_{b,t}, already shrunk)
+        empirical_bt_means: torch.Tensor,   # n_batch x n_labels x n_genes  (mu_{b,t}, raw group means)
         **kwargs,
     ):
         super().__init__(n_genes=n_genes, n_labels=n_labels, empirical_ct_means=empirical_ct_means, **kwargs)
@@ -79,7 +71,7 @@ class AMICIBaselineModule(AMICIModule):
 class AMICIBaseline(AMICI):
     _module_cls = AMICIBaselineModule
 
-    def __init__(self, adata, kappa: float = 10.0, **model_kwargs):
+    def __init__(self, adata, **model_kwargs):
         self._data_splitter_cls.data_loader_cls = self._data_loader_cls  # same hack as AMICI.__init__
         BaseModelClass.__init__(self, adata)
         self.n_neighbors = adata.uns[NN_REGISTRY_KEYS.NUM_NEIGHBORS_KEY]
@@ -90,7 +82,7 @@ class AMICIBaseline(AMICI):
         bat = np.asarray(self.adata_manager.get_from_registry(REGISTRY_KEYS.BATCH_KEY)).ravel()
         n_labels, n_batch = self.summary_stats.n_labels, self.summary_stats.n_batch
 
-        # baselines, computed once from the training cells
+        # baselines
         ct = np.zeros((n_labels, X.shape[1]), dtype=np.float32)            # mu_t
         bt = np.zeros((n_batch, n_labels, X.shape[1]), dtype=np.float32)   # mu_{b,t}
         n_bt = np.zeros((n_batch, n_labels), dtype=int)                    # group sizes
@@ -100,15 +92,14 @@ class AMICIBaseline(AMICI):
             for b in range(n_batch):
                 m = mt & (bat == b)
                 n_bt[b, t] = int(m.sum())
-                s = n_bt[b, t] / (n_bt[b, t] + kappa) if n_bt[b, t] else 0.0          # shrinkage weight
-                bt[b, t] = ct[t] + s * ((X[m].mean(0) if m.any() else ct[t]) - ct[t])
+                bt[b, t] = X[m].mean(0) if m.any() else ct[t]                         # raw slide-type mean
         self.group_counts_ = n_bt
 
         self.module = self._module_cls(
             n_genes=adata.n_vars, n_labels=n_labels, empirical_ct_means=torch.tensor(ct),
             n_batch=n_batch, empirical_bt_means=torch.tensor(bt), **model_kwargs,
         )
-        self._model_summary_string = f"AMICIBaseline (per-batch baseline only, kappa={kappa})"
+        self._model_summary_string = "AMICIBaseline (per-batch baseline only, raw group means)"
         self.init_params_ = self._get_init_params(locals())
 
     @classmethod
