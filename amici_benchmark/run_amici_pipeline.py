@@ -5,15 +5,20 @@ Runs the repo's OWN scripts (train_amici_model.py, the ground-truth scripts, the
 scripts and the PR scripts) in order, handing each the inputs/outputs Snakemake would have given it.
 Steps whose outputs already exist are skipped, so you can rerun after a crash and it resumes.
 
+Run from the repository root:
+
     # clean condition
-    python run_amici_pipeline.py ../data/3ct_twoslice_40.h5ad --name 3ct_twoslice
+    python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40.h5ad \
+        --name 3ct_twoslice --seed 40
 
     # induced condition, with ground truth copied from the clean run
-    python run_amici_pipeline.py ../data/3ct_twoslice_40_induced.h5ad --name 3ct_twoslice_induced \
-        --gt-from ../results_twoslice/3ct_twoslice_40
+    python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
+        --name 3ct_twoslice_induced --seed 40 --gt-from results/3ct/3ct_twoslice_40
 
-    # try the whole pipeline in a few minutes first (1 run, 3 epochs, separate results folder)
-    python run_amici_pipeline.py ../data/3ct_twoslice_40.h5ad --name smoke --smoke
+    # try the whole pipeline in a few minutes first (1 run, 3 epochs, results in results/3ct_smoke/)
+    python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40.h5ad --name smoke --smoke
+
+--seed is only used in folder names, so always pass the dataset's seed.
 
 Steps (outputs in <results-dir>/<name>_<seed>/):
   1. ground truth: genes, neighbor interactions, receiver subtypes   (or copied with --gt-from)
@@ -62,8 +67,9 @@ from types import SimpleNamespace  # noqa: E402
 
 import pandas as pd  # noqa: E402
 
-HERE = Path(__file__).resolve().parent
-BENCH = HERE.parent
+HERE = Path(__file__).resolve().parent            # experiments/3ct/
+REPO = HERE.parents[1]                             # repository root
+BENCH = REPO / "amici_benchmark"                   # the AMICI benchmark scripts this runner calls
 sys.path.insert(0, str(BENCH))
 
 # Reduced CPU grid: 2 attention penalties x 2 L1 penalties x 2 seeds = 8 runs (4 run in parallel)
@@ -245,20 +251,20 @@ def main():
     p.add_argument("dataset", help="two-slice .h5ad (clean or induced)")
     p.add_argument("--name", required=True, help="condition name, e.g. 3ct_twoslice or 3ct_twoslice_induced")
     p.add_argument("--seed", type=int, default=40, help="dataset seed (only used in folder names)")
-    p.add_argument("--results-dir", default=str(BENCH / "results_twoslice"))
+    p.add_argument("--results-dir", default=str(REPO / "results" / "3ct"))
     p.add_argument("--gt-from", default=None, help="copy ground truth from this (clean) run folder")
     p.add_argument("--grid", choices=["cpu", "repo"], default="cpu", help="cpu = 8 runs (default), repo = 63 runs")
     p.add_argument("--max-epochs", type=int, default=None, help="cap epochs per run (default: repo's 400 + early stopping)")
     p.add_argument("--threads-per-run", type=int, default=None, help="CPU threads per sweep worker (default nproc/4)")
-    p.add_argument("--smoke", action="store_true", help="1 run x 3 epochs into results_smoke/, to test the pipeline")
+    p.add_argument("--smoke", action="store_true", help="1 run x 3 epochs into results/3ct_smoke/, to test the pipeline")
     p.add_argument("--steps", nargs="+", default=["gt", "train", "score", "pr"],
                    choices=["gt", "train", "score", "pr"], help="run only some steps")
     args = p.parse_args()
 
     if args.smoke:
         args.max_epochs = args.max_epochs or 3
-        if args.results_dir == str(BENCH / "results_twoslice"):
-            args.results_dir = str(BENCH / "results_smoke")
+        if args.results_dir == str(REPO / "results" / "3ct"):
+            args.results_dir = str(REPO / "results" / "3ct_smoke")
 
     mp.set_start_method("fork", force=True)  # the repo's sweep workers rely on fork
     pipe = Pipeline(args)
