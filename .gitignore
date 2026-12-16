@@ -14,4 +14,4 @@ __pycache__/
 
 # OS / editor
 .DS_Store
-.vscode/
+.vscode/results/**/saved_models/
