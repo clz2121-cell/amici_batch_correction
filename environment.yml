@@ -36,6 +36,10 @@ dependencies:
       # Graph + tensor helpers used by amici_benchmark/benchmark_utils.py
       - networkx==3.6.1
       - einops==0.8.2
+      # Notebooks: Jupyter kernel + Google Drive downloads (notebooks/3ct_experiment_tutorial.ipynb)
+      - ipykernel
+      - jupyterlab
+      - gdown==6.5.2
       # Config and plotting
       - PyYAML==6.0.3          # reads benchmark_config.yaml
       - matplotlib==3.11.2
