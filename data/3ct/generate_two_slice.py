@@ -33,7 +33,7 @@ import pandas as pd
 import scanpy as sc
 
 HERE = Path(__file__).resolve().parent
-BENCH = HERE  # data/ (holds generate_dataset.py, benchmark_config.yaml, gpu_utils.py)
+BENCH = HERE  # data/3ct/ (holds generate_dataset.py, benchmark_config.yaml, gpu_utils.py)
 sys.path.insert(0, str(BENCH))
 
 import generate_dataset as gd  # noqa: E402  (the repo's generator; main() is not run on import)
@@ -161,7 +161,7 @@ def main():
     p.add_argument("--seed", type=int, default=40, help="random seed (40 = first seed in the repo config)")
     p.add_argument("--cells-per-slice", type=int, default=20000, help="cells per slice (repo default 20000)")
     p.add_argument("--gap", type=float, default=1000.0, help="empty space between the slices along x")
-    p.add_argument("--out-dir", default=str(BENCH / "generated"), help="where to write outputs (default data/generated)")
+    p.add_argument("--out-dir", default=str(BENCH / "generated"), help="where to write outputs (default data/3ct/generated)")
     p.add_argument("--name", default="3ct_twoslice", help="dataset name prefix")
     p.add_argument("--pbmc", default=None, help="path to the Fresh 68k PBMC .h5ad (optional)")
     p.add_argument("--config", default=str(BENCH / "benchmark_config.yaml"))
