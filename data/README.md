@@ -1,104 +1,116 @@
 # Data
 
-Raw data and generated datasets are **not** tracked in git. This folder explains how to download the inputs and regenerate every dataset used in the report.
+Generated datasets (`.h5ad`) are **not** tracked in git. This folder holds the scripts that build the semi-synthetic two-slice datasets and explains how to regenerate them.
 
-## 1. Download the raw input
+All commands below are run from the **repository root**.
 
-The semi-synthetic datasets are built from the **10x Genomics Fresh 68k PBMC** dataset.
+## Files
 
-1. Download it from [link].
-2. Place it in `10X/`:
-   ```
-   data/
-   └── 10X/
-       └── [filename(s)]
-   ```
+| File | Purpose |
+|---|---|
+| `twoslice/generate_two_slice.py` | Builds the clean 3-cell-type two-slice dataset |
+| `induce_batch.py` | Adds a technical batch effect (PC1 shift) to slice B |
+| `generate_dataset.py` | AMICI's original semi-synthetic generator (imported by `generate_two_slice.py`) |
+| `benchmark_config.yaml` | AMICI's benchmark config; the ground-truth interactions are read from its `3ct_dataset_2way` entry |
+| `gpu_utils.py` | Optional GPU selection helper from the AMICI repo |
+| `inspect_gene_task.py` | Exploratory: inspects the gene-level downstream task |
 
-## 2. Generate the 3-cell-type two-slice dataset
+`generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from the folder one level above it (`data/`), so keep these files where they are.
 
-This dataset has three cell types (Leiden clusters `3`, `0`, `2`) and two planted interactions, spread across two tissue slices:
+## Input data
+
+The datasets are built from the **10x Genomics Fresh 68k PBMC** dataset (`fresh_68k_pbmc_donor_a`). You don't need to download it yourself: `generate_two_slice.py` looks for it at `--pbmc`, then `/tmp/pbmc_ad.h5ad`, then `~/data/fresh_68k_pbmc_donor_a.h5ad`. If none of those exists, it downloads the data with `scvi.data.dataset_10x` and caches it at `/tmp/pbmc_ad.h5ad`.
+
+## The 3-cell-type two-slice dataset
+
+Three cell types (Leiden clusters `3`, `0`, `2`) and two planted interactions:
 
 | Interaction | Sender | Receiver | Length scale |
 |---|---|---|---|
 | interaction_1 | `0` | `2` | 10 |
 | interaction_2 | `3` | `0` | 20 |
 
-Each receiver type is split into a neutral subtype (`_sub0`) and an interacting subtype (`_sub1`). A receiver is labeled `_sub1` only if a sender is within that interaction's length scale.
+Each receiver type is split into a neutral subtype (`_sub0`) and an interacting subtype (`_sub1`). A receiver becomes `_sub1` only if a sender is within that interaction's length scale.
 
-Run all commands from `gen_data/`.
+The PBMC data is clustered once, and two independent spatial slices are laid out from the same clustered cells, so both slices share identical cell types and subtypes:
 
-### Step 1: Generate the clean two-slice data
+- Slice A: x in [0, 2000], y in [0, 1000]
+- Slice B: x in [3000, 5000], y in [0, 1000] (with the default gap of 1000, so no cell has a neighbor in the other slice)
 
-```bash
-python generate_two_slice.py --seed 40   # [check actual arguments]
-```
+Each slice gets its own train/test split (test = the strip 900 < x < 1100 within that slice), and `.obs["batch"]` is `"A"` or `"B"`.
 
-Output: `data/3ct_twoslice_40.h5ad`
-
-This file holds both slices in one AnnData. `.obs` has `batch`, `leiden`, `subtype`, and `train_test_split` columns, and the spatial coordinates are in `.obsm["spatial"]`. The slices are placed far enough apart that no cell has a neighbor in the other slice.
-
-### Step 2: Sanity-check the clean data
+### Step 1: Generate the clean data
 
 ```bash
-python check_two_slice.py data/3ct_twoslice_40.h5ad
+python data/twoslice/generate_two_slice.py --seed 40 --out-dir data/generated
 ```
 
-Every check should print `PASS` before you continue. The checks cover:
+Outputs in `data/generated/`:
+- `3ct_twoslice_40.h5ad`: the two-slice dataset (20,000 cells per slice)
+- `3ct_twoslice_40_pp.h5ad`: the clustered PBMC data both slices were sampled from
+- `3ct_twoslice_40_meta.json`: the settings and interactions used
 
-1. Required columns, spatial coordinates, and counts layer
-2. Cell counts and train/test cells in both slices, and enough distance between slices
-3. Clusters `3`, `0`, `2` present in both slices at similar proportions
-4. Every `_sub1` receiver has a sender within the length scale, and no `_sub0` receiver does
-5. Marker-gene signal between `_sub1` and `_sub0`, per slice
-6. Matching PC1 mean per (slice, cell type) between the two slices on clean data
+> If you leave out `--out-dir`, the outputs go to `data/data/` (the script's default is a `data/` folder one level above it).
 
-The script also saves `3ct_twoslice_40_check.png` next to the dataset.
+Options:
 
-### Step 3: Induce the batch effect
+| Option | Default | Description |
+|---|---|---|
+| `--seed` | 40 | Dataset seed |
+| `--cells-per-slice` | 20000 | Cells per slice |
+| `--gap` | 1000 | Empty space between the slices along x |
+| `--out-dir` | `data/data/` | Output folder |
+| `--name` | `3ct_twoslice` | Output file prefix |
+| `--pbmc` | none | Path to a local PBMC `.h5ad` |
+| `--max-tries` | 10 | Clustering retries if the DEG check fails |
+| `--force` | off | Overwrite existing outputs and re-cluster |
+
+Without `--force`, the script refuses to overwrite an existing dataset, and it reuses `_pp.h5ad` if one exists for that seed.
+
+### Step 2: Induce the batch effect
 
 ```bash
-python induce_[name].py data/3ct_twoslice_40.h5ad   # [check actual script name and arguments]
+python data/induce_batch.py data/generated/3ct_twoslice_40.h5ad
 ```
 
-This shifts one slice along PC1 to simulate a technical batch effect, and writes the "induced" version of the dataset: `data/3ct_twoslice_40_[induced suffix].h5ad`.
+The script runs PCA on the clean expression to get the PC1 gene loadings and PC1's standard deviation. Then it shifts every slice-B cell of each cell type along PC1 by the same amount. Slice A, labels, positions, the train/test split and `layers["counts"]` are untouched; only `X` changes. Every slice-B cell of a type gets the same shift, so the shift carries no information about neighbors: any interaction AMICI attributes to it is spurious.
 
-### Step 4: Sanity-check the induced data
+Outputs (next to the input, unless `--out` is given):
+- `3ct_twoslice_40_induced.h5ad`: the induced dataset (the shift record is in `.uns["induced_batch"]`)
+- `3ct_twoslice_40_induced_meta.json`: settings, per-type shifts, and interactions
+- `3ct_twoslice_40_induced_shift.csv`: injected vs. measured shift per cell type
+
+Options:
+
+| Option | Default | Description |
+|---|---|---|
+| `--magnitude` | 1.0 | Shift size, in PC1 standard deviations |
+| `--mode` | `per-type` | `per-type`: each cell type gets its own shift, `sign * Uniform(0.5, 1.5) * magnitude * sd`. `uniform`: every type gets `magnitude * sd` |
+| `--shift-batch` | `B` | Which slice gets the shift |
+| `--seed` | 0 | Seed for the per-type shift draws |
+| `--out` | `<name>_induced.h5ad` | Output path |
+
+### Step 3: Repeat for all 10 dataset seeds
+
+These are the 10 dataset seeds from `benchmark_config.yaml` (`3ct_dataset_2way`):
 
 ```bash
-python check_two_slice.py data/3ct_twoslice_40_[induced suffix].h5ad
+for seed in 40 123 6 23 25 88 72 58 22 31; do
+  python data/twoslice/generate_two_slice.py --seed "$seed" --out-dir data/generated
+  python data/induce_batch.py "data/generated/3ct_twoslice_${seed}.h5ad"
+done
 ```
 
-Checks 1–5 should still pass, since the batch effect must not change the structure, cell types, or planted interactions. Check 6 should now show a PC1 gap between the slices, roughly the size of the shift you applied.
-
-### Step 5: Repeat for all 10 dataset seeds
-
-The dataset seeds are listed in `seeds.txt`. To run Steps 1–4 for every seed:
-
-```bash
-while read seed; do
-  python generate_two_slice.py --seed "$seed"                      # [check arguments]
-  python check_two_slice.py "data/3ct_twoslice_${seed}.h5ad"
-  python induce_[name].py "data/3ct_twoslice_${seed}.h5ad"         # [check arguments]
-  python check_two_slice.py "data/3ct_twoslice_${seed}_[induced suffix].h5ad"
-done < seeds.txt
-```
-
-## 3. Optional: visualize the batch effect
-
-These scripts don't affect the data, but they produce the batch-effect figures used in the report:
-
-```bash
-python umap_batches.py [dataset.h5ad]        # UMAP colored by slice and cell type
-python plot_pc1.py [dataset.h5ad]            # PC1 distribution per slice
-python plot_pc1_celltype.py [dataset.h5ad]   # PC1 per slice, split by cell type
-```
+Clustering trains an scVI model, so each seed takes a while to generate. A GPU helps.
 
 ## Expected output
 
 ```
-data/
-├── 10X/                               # raw input (downloaded)
-├── 3ct_twoslice_<seed>.h5ad           # clean, one per seed
-├── 3ct_twoslice_<seed>_[induced].h5ad # batch effect induced, one per seed
-└── 3ct_twoslice_<seed>_check.png      # sanity-check figure
+data/generated/
+├── 3ct_twoslice_<seed>.h5ad                  # clean
+├── 3ct_twoslice_<seed>_pp.h5ad               # clustered PBMC data
+├── 3ct_twoslice_<seed>_meta.json
+├── 3ct_twoslice_<seed>_induced.h5ad          # batch effect in slice B
+├── 3ct_twoslice_<seed>_induced_meta.json
+└── 3ct_twoslice_<seed>_induced_shift.csv
 ```
