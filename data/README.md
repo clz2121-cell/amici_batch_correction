@@ -90,18 +90,21 @@ Options:
 | `--seed` | 0 | Seed for the per-type shift draws |
 | `--out` | `<name>_induced.h5ad` | Output path |
 
-### Step 3: Repeat for all 10 dataset seeds
+### Rerunning with a different seed
 
-These are the 10 dataset seeds from `benchmark_config.yaml` (`3ct_dataset_2way`):
+To make another dataset, run Steps 1 and 2 again with a new `--seed`, and use that seed in the induce command's file name. For example, seed 123:
 
 ```bash
-for seed in 40 123 6 23 25 88 72 58 22 31; do
-  python data/twoslice/generate_two_slice.py --seed "$seed" --out-dir data/generated
-  python data/induce_batch.py "data/generated/3ct_twoslice_${seed}.h5ad"
-done
+python data/twoslice/generate_two_slice.py --seed 123 --out-dir data/generated
+python data/induce_batch.py data/generated/3ct_twoslice_123.h5ad
 ```
 
-Clustering trains an scVI model, so each seed takes a while to generate. A GPU helps.
+This writes `3ct_twoslice_123.h5ad` and `3ct_twoslice_123_induced.h5ad`, so datasets from different seeds sit side by side without overwriting each other.
+
+Notes:
+- Each seed re-clusters the PBMC data and lays out new slices, which trains an scVI model, so it takes a while. A GPU helps.
+- To regenerate a seed that already exists, add `--force` to the first command. Without it, the script stops rather than overwrite the dataset.
+- `induce_batch.py --seed` sets the random draw of the per-type shifts. It is separate from the dataset seed and defaults to 0.
 
 ## Expected output
 
