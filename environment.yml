@@ -30,6 +30,12 @@ dependencies:
       - igraph==1.0.0          # Leiden clustering
       - leidenalg==0.12.0      # Leiden clustering
       - umap-learn==0.5.12
+      # amici-st imports Hugging Face `datasets`, which fails with newer pyarrow; pin both
+      - datasets==3.6.0
+      - pyarrow==17.0.0
+      # Graph + tensor helpers used by amici_benchmark/benchmark_utils.py
+      - networkx==3.6.1
+      - einops==0.8.2
       # Config and plotting
       - PyYAML==6.0.3          # reads benchmark_config.yaml
       - matplotlib==3.11.2
