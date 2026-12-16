@@ -44,41 +44,37 @@ conda activate amici-batch
 pip install -e .
 ```
 
-Tested with Python [3.x], PyTorch [x.x], amici-st [x.x], scvi-tools [x.x]. A GPU is recommended but not required for the semi-synthetic experiments.
+Tested with Python 3.11, PyTorch 2.15.0 (CPU build), amici-st (commit `12e016d`), and scvi-tools 1.2.2. The exact package set from our VM is in `requirements-lock.txt`.
 
 ## Data
 
-Datasets are not included in this repo. See `data/README.md` for download instructions.
+The generated datasets are not stored in git. You can either download the datasets we used from Google Drive, or regenerate them with the scripts in `data/`. Both options are described in [`data/README.md`](data/README.md).
+
+The semi-synthetic datasets are built from the **10x Genomics Fresh 68k PBMC** dataset, which the generation script downloads automatically.
 
 | Dataset | Use | Source |
 |---|---|---|
-| Fresh 68k PBMCs (10x Genomics) | Base for semi-synthetic benchmark | [link] |
+| 3-cell-type two-slice (semi-synthetic) | Main benchmark, clean vs. induced batch effect | [`data/README.md`](data/README.md) |
 | Xenium breast cancer | Real-data application | [link] |
 | MERFISH [tissue] | Real-data application | [link] |
 
-Expected layout after download:
-```
-data/
-├── pbmc68k/
-├── xenium_breast/
-└── merfish/
-```
-
 ## Quick start
 
-Generate one semi-synthetic dataset, induce a batch effect, and train both models:
+Generate one clean two-slice dataset and induce a batch effect in slice B (run from the repo root):
 
 ```bash
-python scripts/generate_data.py --config configs/semisynthetic_5ct_2slice.yaml --seed 0
-python scripts/train.py --model amici          --config configs/semisynthetic_5ct_2slice.yaml --seed 0 --condition induced
-python scripts/train.py --model amici_baseline --config configs/semisynthetic_5ct_2slice.yaml --seed 0 --condition induced
-python scripts/evaluate.py --config configs/semisynthetic_5ct_2slice.yaml --seed 0
+python data/generate_two_slice.py --seed 40
+python data/induce_batch.py data/generated/3ct_twoslice_40.h5ad
 ```
 
-Run all 10 dataset seeds:
+This writes `data/generated/3ct_twoslice_40.h5ad` (clean) and `data/generated/3ct_twoslice_40_induced.h5ad` (batch effect). To make another dataset, rerun both commands with a different `--seed`.
+
+We ran the experiments on 4 dataset seeds: [seed list].
+
+Train both models on a dataset:
 
 ```bash
-bash scripts/run_all_seeds.sh configs/semisynthetic_5ct_2slice.yaml
+[training commands: e.g. python batch_mean_baseline/run_amici_baseline.py ...]
 ```
 
 ## Experiments
@@ -109,7 +105,7 @@ bash scripts/run_all_seeds.sh configs/semisynthetic_5ct_2slice.yaml
 
 ## Results summary
 
-[2–4 sentences, filled in once the results are final, e.g.: "On induced batch effects, AMICIBaseline recovers X of Y ground-truth interactions vs. Z for AMICI, averaged over 10 dataset seeds..."]
+[2–4 sentences, filled in once the results are final, e.g.: "On induced batch effects, AMICIBaseline recovers X of Y ground-truth interactions vs. Z for AMICI, averaged over 4 dataset seeds..."]
 
 ## Limitations
 

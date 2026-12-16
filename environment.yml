@@ -1,7 +1,11 @@
 # Environment for the AMICI batch-correction project.
+# Versions match the VM the experiments were run on (pip freeze, Dec 2026).
+#
 # Create it with:   conda env create -f environment.yml
 #                   conda activate amici-batch
-# TODO: pin versions to match the VM (run `pip freeze` there and copy the versions below).
+#
+# For the exact full package set from the VM, use requirements-lock.txt instead:
+#                   pip install -r requirements-lock.txt
 name: amici-batch
 channels:
   - conda-forge
@@ -9,17 +13,24 @@ dependencies:
   - python=3.11
   - pip
   - pip:
-      - amici-st          # AMICI model (generate_dataset.py imports amici.tools)
-      - scvi-tools        # PBMC download + scVI clustering
-      - torch
-      - scanpy
-      - anndata
-      - numpy
-      - pandas
-      - scipy
-      - scikit-misc       # highly_variable_genes(flavor="seurat_v3")
-      - igraph            # Leiden clustering
-      - leidenalg         # Leiden clustering
-      - pyyaml            # reads benchmark_config.yaml
-      - matplotlib
-      - seaborn
+      # AMICI, installed from the exact commit we used (generate_dataset.py imports amici.tools)
+      - amici-st @ git+https://github.com/azizilab/amici.git@12e016d31c3cb8457befef7d3ae258e83689e68e
+      # Model training / scVI (PBMC download + clustering)
+      - scvi-tools==1.2.2
+      - torch==2.15.0          # the VM used the CPU build (2.15.0+cpu)
+      - lightning==2.6.6
+      # Single-cell data handling
+      - scanpy==1.11.5
+      - anndata==0.12.19
+      - numpy==1.26.4
+      - pandas==2.3.3
+      - scipy==1.12.0
+      - scikit-learn==1.9.1
+      - scikit-misc==0.5.3     # highly_variable_genes(flavor="seurat_v3")
+      - igraph==1.0.0          # Leiden clustering
+      - leidenalg==0.12.0      # Leiden clustering
+      - umap-learn==0.5.12
+      # Config and plotting
+      - PyYAML==6.0.3          # reads benchmark_config.yaml
+      - matplotlib==3.11.2
+      - seaborn==0.13.2
