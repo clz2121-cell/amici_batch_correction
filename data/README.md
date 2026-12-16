@@ -17,6 +17,23 @@ All commands below are run from the **repository root**.
 
 `generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from its own folder (`data/`), so keep these files together.
 
+## Download the datasets used in our experiments
+
+The exact datasets used in the report are on Google Drive, so you can reproduce the results without regenerating them:
+
+**https://drive.google.com/drive/folders/1FAtekz_al4y45TiHhU1L6tyRkc2gs7_R?usp=drive_link**
+
+To use them, download the files into `data/generated/`, the folder the training scripts expect:
+
+```
+data/generated/
+├── 3ct_twoslice_<seed>.h5ad           # clean
+├── 3ct_twoslice_<seed>_induced.h5ad   # batch effect in slice B
+└── ...
+```
+
+The files were made with the scripts in this folder, using the commands below. To regenerate them yourself instead, follow the steps in the rest of this README.
+
 ## Input data
 
 The datasets are built from the **10x Genomics Fresh 68k PBMC** dataset (`fresh_68k_pbmc_donor_a`). You don't need to download it yourself: `generate_two_slice.py` looks for it at `--pbmc`, then `/tmp/pbmc_ad.h5ad`, then `~/data/fresh_68k_pbmc_donor_a.h5ad`. If none of those exists, it downloads the data with `scvi.data.dataset_10x` and caches it at `/tmp/pbmc_ad.h5ad`.
