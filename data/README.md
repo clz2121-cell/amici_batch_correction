@@ -8,14 +8,14 @@ All commands below are run from the **repository root**.
 
 | File | Purpose |
 |---|---|
-| `twoslice/generate_two_slice.py` | Builds the clean 3-cell-type two-slice dataset |
+| `generate_two_slice.py` | Builds the clean 3-cell-type two-slice dataset |
 | `induce_batch.py` | Adds a technical batch effect (PC1 shift) to slice B |
 | `generate_dataset.py` | AMICI's original semi-synthetic generator (imported by `generate_two_slice.py`) |
 | `benchmark_config.yaml` | AMICI's benchmark config; the ground-truth interactions are read from its `3ct_dataset_2way` entry |
 | `gpu_utils.py` | Optional GPU selection helper from the AMICI repo |
 | `inspect_gene_task.py` | Exploratory: inspects the gene-level downstream task |
 
-`generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from the folder one level above it (`data/`), so keep these files where they are.
+`generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from its own folder (`data/`), so keep these files together.
 
 ## Input data
 
@@ -42,15 +42,13 @@ Each slice gets its own train/test split (test = the strip 900 < x < 1100 within
 ### Step 1: Generate the clean data
 
 ```bash
-python data/twoslice/generate_two_slice.py --seed 40 --out-dir data/generated
+python data/generate_two_slice.py --seed 40
 ```
 
 Outputs in `data/generated/`:
 - `3ct_twoslice_40.h5ad`: the two-slice dataset (20,000 cells per slice)
 - `3ct_twoslice_40_pp.h5ad`: the clustered PBMC data both slices were sampled from
 - `3ct_twoslice_40_meta.json`: the settings and interactions used
-
-> If you leave out `--out-dir`, the outputs go to `data/data/` (the script's default is a `data/` folder one level above it).
 
 Options:
 
@@ -59,7 +57,7 @@ Options:
 | `--seed` | 40 | Dataset seed |
 | `--cells-per-slice` | 20000 | Cells per slice |
 | `--gap` | 1000 | Empty space between the slices along x |
-| `--out-dir` | `data/data/` | Output folder |
+| `--out-dir` | `data/generated/` | Output folder |
 | `--name` | `3ct_twoslice` | Output file prefix |
 | `--pbmc` | none | Path to a local PBMC `.h5ad` |
 | `--max-tries` | 10 | Clustering retries if the DEG check fails |
@@ -95,7 +93,7 @@ Options:
 To make another dataset, run Steps 1 and 2 again with a new `--seed`, and use that seed in the induce command's file name. For example, seed 123:
 
 ```bash
-python data/twoslice/generate_two_slice.py --seed 123 --out-dir data/generated
+python data/generate_two_slice.py --seed 123
 python data/induce_batch.py data/generated/3ct_twoslice_123.h5ad
 ```
 
