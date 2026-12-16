@@ -24,6 +24,15 @@ You don't run these scripts directly. The experiment runners in `experiments/` c
 
 The precision-recall for the neighbor-interaction task is computed by the experiment runner itself, so no `_pr.py` script is needed for that task.
 
+## Other files
+
+The rest of the folder is kept for completeness and isn't used by our experiments:
+
+- **Comparison methods** (`generate_gitiii_*`, `generate_ncem_*`, `generate_nichede_*`, `generate_cgcom_*`): scoring and precision-recall scripts for the other cell-cell interaction methods in the AMICI paper.
+- **Plotting** (`plot_boxplots.py`, `plot_pr_curves.py` in each task folder): the paper's own figure scripts.
+- **`length_scale_task/`**: the paper's length-scale evaluation.
+- **`*.bak`**: the AMICI authors' unmodified versions of the three `generate_amici_scores.py` scripts, kept for reference.
+
 ## Changes from the original
 
 In `train_amici_model.py` and the three `generate_amici_scores.py` scripts, the line
@@ -43,4 +52,4 @@ was replaced with an import of `AMICI` from `amici_model_select.py`. This lets t
 
 For the original AMICI runs, leave `AMICI_BATCH_KEY` unset. The AMICIBaseline runs don't use this switch: the experiment runner swaps in `AMICIBaseline` itself when given `--model baseline`.
 
-Everything else in this folder is identical to the AMICI repo at `12e016d`.
+Apart from these four files, every script in this folder is identical to the AMICI repo at `12e016d`.
