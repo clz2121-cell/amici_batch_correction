@@ -13,6 +13,7 @@ All commands below are run from the **repository root**.
 | `generate_dataset.py` | AMICI's original semi-synthetic generator (imported by `generate_two_slice.py`) |
 | `benchmark_config.yaml` | AMICI's benchmark config; the ground-truth interactions are read from its `3ct_dataset_2way` entry |
 | `gpu_utils.py` | Optional GPU selection helper from the AMICI repo |
+| `umap_batches.py` | Optional: UMAP of the two slices plus a batch-mixing score, to visualize the batch effect |
 | `inspect_gene_task.py` | Exploratory: inspects the gene-level downstream task |
 
 `generate_two_slice.py` imports `generate_dataset.py`, `benchmark_config.yaml` and `gpu_utils.py` from its own folder (`data/3ct/`), so keep these files together.
@@ -122,6 +123,14 @@ Notes:
 - Each seed re-clusters the PBMC data and lays out new slices, which trains an scVI model, so it takes a while. A GPU helps.
 - To regenerate a seed that already exists, add `--force` to the first command. Without it, the script stops rather than overwrite the dataset.
 - `induce_batch.py --seed` sets the random draw of the per-type shifts. It is separate from the dataset seed and defaults to 0.
+
+### Optional: visualize the batch effect
+
+```bash
+python data/3ct/umap_batches.py data/3ct/generated/3ct_twoslice_40.h5ad data/3ct/generated/3ct_twoslice_40_induced.h5ad
+```
+
+This draws one row of UMAP panels per dataset (colored by slice, cell type and interacting subtype) and saves `3ct_twoslice_40_umap.png` next to the first dataset. It also prints a batch-mixing score per cell type: the fraction of each cell's 15 nearest neighbors that come from the other slice. The score is about 0.5 with no batch effect, and a batch effect pushes it toward 0.
 
 ## Expected output
 

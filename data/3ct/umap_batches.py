@@ -1,8 +1,8 @@
 """
 UMAP of the two slices (batches) of a two-slice dataset, colored by batch, cell type and subtype.
 
-    python umap_batches.py ../data/3ct_twoslice_40.h5ad
-    python umap_batches.py ../data/3ct_twoslice_40.h5ad ../data/3ct_twoslice_40_induced.h5ad   # side by side
+    python data/3ct/umap_batches.py data/3ct/generated/3ct_twoslice_40.h5ad
+    python data/3ct/umap_batches.py data/3ct/generated/3ct_twoslice_40.h5ad data/3ct/generated/3ct_twoslice_40_induced.h5ad   # side by side
 
 For each dataset it computes PCA -> 15-NN graph -> UMAP on adata.X (the log-normalized
 expression AMICI trains on), and makes one row of panels:
