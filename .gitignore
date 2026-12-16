@@ -1,7 +1,6 @@
 # Data and generated datasets
 *.h5ad
-data/generated/
-data/data/
+data/*/generated/
 
 # Python
 __pycache__/
