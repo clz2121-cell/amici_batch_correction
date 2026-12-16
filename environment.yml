@@ -1,0 +1,25 @@
+# Environment for the AMICI batch-correction project.
+# Create it with:   conda env create -f environment.yml
+#                   conda activate amici-batch
+# TODO: pin versions to match the VM (run `pip freeze` there and copy the versions below).
+name: amici-batch
+channels:
+  - conda-forge
+dependencies:
+  - python=3.11
+  - pip
+  - pip:
+      - amici-st          # AMICI model (generate_dataset.py imports amici.tools)
+      - scvi-tools        # PBMC download + scVI clustering
+      - torch
+      - scanpy
+      - anndata
+      - numpy
+      - pandas
+      - scipy
+      - scikit-misc       # highly_variable_genes(flavor="seurat_v3")
+      - igraph            # Leiden clustering
+      - leidenalg         # Leiden clustering
+      - pyyaml            # reads benchmark_config.yaml
+      - matplotlib
+      - seaborn

@@ -1,0 +1,18 @@
+# Data and generated datasets
+*.h5ad
+data/generated/
+data/data/
+
+# Python
+__pycache__/
+*.pyc
+
+# Logs, checkpoints, notebooks
+*.log
+*.ckpt
+*.pt
+.ipynb_checkpoints/
+
+# OS / editor
+.DS_Store
+.vscode/
