@@ -14,7 +14,7 @@ This project extends AMICI with a **per-batch baseline mean**. The per-batch bas
 **What this repo contains:**
 - A batch-aware AMICI variant (`AMICIBaseline`)
 - A semi-synthetic benchmark (built on AMICI's PBMC benchmark) with controlled, induced batch effects
-- Comparisons of AMICI and AMICIBaseline on clean vs. batch-affected data across 4 dataset seeds
+- Comparisons of AMICI and AMICIBaseline on clean vs. batch-affected data across 5 dataset seeds (40–44)
 - Application to real multi-sample data: Xenium breast cancer and MERFISH
 
 ## Repository structure
@@ -71,11 +71,24 @@ This writes `data/3ct/generated/3ct_twoslice_40.h5ad` (clean) and `data/3ct/gene
 
 We ran the experiments on 5 dataset seeds: 40, 41, 42, 43, 44.
 
-Train both models on a dataset:
+Train and evaluate both models on a dataset (seed 40 shown). The induced runs reuse the clean run's ground truth, so the batch effect isn't built into the "truth":
 
 ```bash
-[training commands: e.g. python batch_mean_baseline/run_amici_baseline.py ...]
+# 1. original AMICI, clean data
+python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40.h5ad \
+    --name 3ct_twoslice --seed 40
+
+# 2. original AMICI, induced data
+python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
+    --name 3ct_twoslice_induced --seed 40 --gt-from results/3ct/3ct_twoslice_40
+
+# 3. AMICIBaseline, induced data
+python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
+    --name 3ct_twoslice_induced_baseline --seed 40 --model baseline \
+    --gt-from results/3ct/3ct_twoslice_40
 ```
+
+Each run writes to `results/3ct/<name>_<seed>/`, including a `summary.csv` with the AUPRC for the gene, neighbor-interaction and receiver-subtype tasks. Always pass `--seed`: it's only used in folder names, and it defaults to 40.
 
 ## Experiments
 
@@ -105,7 +118,7 @@ Train both models on a dataset:
 
 ## Results summary
 
-[2–4 sentences, filled in once the results are final, e.g.: "On induced batch effects, AMICIBaseline recovers X of Y ground-truth interactions vs. Z for AMICI, averaged over 4 dataset seeds..."]
+[2–4 sentences, filled in once the results are final, e.g.: "On induced batch effects, AMICIBaseline recovers X of Y ground-truth interactions vs. Z for AMICI, averaged over 5 dataset seeds..."]
 
 ## Limitations
 
