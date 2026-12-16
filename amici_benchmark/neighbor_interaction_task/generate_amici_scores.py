@@ -5,7 +5,7 @@ import scanpy as sc
 from amici_benchmark_utils import get_amici_neighbor_interaction_scores
 from gpu_utils import select_gpu
 
-import os, sys; sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from amici_model_select import AMICI  # amici_benchmark/
+from amici import AMICI
 
 
 def main():

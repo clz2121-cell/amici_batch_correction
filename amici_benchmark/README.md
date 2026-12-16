@@ -9,7 +9,6 @@ You don't run these scripts directly. The experiment runners in `experiments/3ct
 | File | Role |
 |---|---|
 | `train_amici_model.py` | Hyperparameter sweep + training; keeps the best model by test reconstruction loss |
-| `amici_model_select.py` | Chooses which model class the scripts use (see below) |
 | `gpu_utils.py` | Picks a free GPU |
 | `benchmark_utils.py` | Ground-truth and precision-recall helpers |
 | `amici_benchmark_utils.py` | Extracts AMICI's scores for each task |
@@ -31,23 +30,9 @@ The rest of the folder is kept for completeness and isn't used by our experiment
 - **Comparison methods** (`generate_gitiii_*`, `generate_ncem_*`, `generate_nichede_*`, `generate_cgcom_*`): scoring and precision-recall scripts for the other cell-cell interaction methods in the AMICI paper.
 - **Plotting** (`plot_boxplots.py`, `plot_pr_curves.py` in each task folder): the paper's own figure scripts.
 - **`length_scale_task/`**: the paper's length-scale evaluation.
-- **`*.bak`**: the AMICI authors' unmodified versions of the three `generate_amici_scores.py` scripts, kept for reference.
 
 ## Changes from the original
 
-In `train_amici_model.py` and the three `generate_amici_scores.py` scripts, the line
+None: every script in this folder is identical to the AMICI repo at `12e016d`.
 
-```python
-from amici import AMICI
-```
-
-was replaced with an import of `AMICI` from `amici_model_select.py`. This lets the same benchmark code run either the original model or a batch-aware one.
-
-`amici_model_select.py` returns the original AMICI by default. It can also load a batch-aware `AMICIBatch` model, when the `AMICI_BATCH_KEY` environment variable is set, but none of the results in this repo use that option:
-
-- **Original AMICI runs** (`experiments/3ct/run_amici_pipeline.py`) leave `AMICI_BATCH_KEY` unset, so the scripts use the original AMICI.
-- **AMICIBaseline runs** (`experiments/3ct/run_amici_baseline.py --model baseline`) swap in `AMICIBaseline` from `models/baseline/` directly, so the scripts use it in place of AMICI.
-
-Either way, both models are trained and evaluated by exactly the same scripts.
-
-Apart from these four files, every script in this folder is identical to the AMICI repo at `12e016d`.
+The scripts import `from amici import AMICI`. For the AMICIBaseline runs, `experiments/3ct/run_amici_baseline.py --model baseline` replaces `AMICI` with `AMICIBaseline` from `models/baseline/` inside each script before it runs, so both models are trained and evaluated by exactly the same unmodified code.
