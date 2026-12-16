@@ -1,39 +1,24 @@
 # Models
 
-## AMICIBaseline (`amici_batch_baseline.py`)
+Each folder holds one version of AMICI with batch correction, with its own code and README. All of them subclass the `AMICI` model from `amici-st`; AMICI itself is not edited.
 
-AMICI with one change: a **per-batch baseline**. It subclasses the `AMICI` model and `AMICIModule` from `amici-st`; AMICI itself is not edited.
+AMICI predicts each cell's expression as its cell type's baseline plus a neighborhood residual `r(c)`, learned by attention over neighboring cells. When several slices are trained together, the original AMICI has one baseline per cell type, so a technical shift between slices can only be explained by the residual, which is the part of the model used to infer cell-cell interactions. Each version below changes a different part of the model so that batch effects aren't mistaken for interactions.
 
-AMICI predicts each cell's expression as its cell type's baseline plus a neighborhood residual learned by attention over neighboring cells:
+| Folder | Model | Per-batch baseline | Residual centering | Neighbor input centering |
+|---|---|:---:|:---:|:---:|
+| [`batch_baseline/`](batch_baseline/README.md) | AMICIBaseline | ✓ | | |
+| [`residual_centering/`](residual_centering/README.md) | [model name] | [✓] | ✓ | |
+| [`input_centering/`](input_centering/README.md) | [model name] | | | ✓ |
+| [`[folder]/`]([folder]/README.md) | [model name, e.g. baseline + residual + input centering] | [✓] | [✓] | [✓] |
 
-| Model | Prediction for cell *c* of type *t* on slice *b* |
-|---|---|
-| Original AMICI | `mu_t + r(c)` |
-| AMICIBaseline | `mu_{b,t} + r(c)` |
+What each change does:
 
-- `mu_t`: mean expression of cell type *t*, pooled over all slices (AMICI's baseline)
-- `mu_{b,t}`: mean expression of cell type *t* on slice *b*, computed from the training cells. If type *t* has no cells on slice *b*, it falls back to `mu_t`.
-- `r(c)`: AMICI's neighborhood residual, unchanged
+- **Per-batch baseline:** each (slice, cell type) gets its own baseline mean, so an additive shift between slices is absorbed by the baseline instead of by the residual.
+- **Residual centering:** the residual `r(c)` is forced to average 0 within each (slice, cell type) group, so attention can't add a group-wide shift back in. [Describe how it's enforced.]
+- **Neighbor input centering:** neighbors' expression is centered before it goes into the neighbor MLP, so a slice-wide shift in the senders doesn't change their influence. [Describe what it's centered on, e.g. the (slice, cell type) mean.]
 
-When slices are trained together, the original AMICI has one baseline per cell type, so any technical shift between slices can only be explained by the residual. That's the part of the model used to infer cell-cell interactions. AMICIBaseline gives each slice its own baseline, so an additive shift between slices is absorbed by the baseline rather than attributed to neighbors.
+The results in the report use: [list the versions, e.g. original AMICI and AMICIBaseline on the 3ct benchmark].
 
-**What it does not do:** the correction is mean-only (an additive per-slice, per-cell-type offset). It doesn't rescale expression or correct per-gene variance, so a multiplicative batch effect would not be fully removed. It doesn't center the residual either: attention can still learn to add part of a group-wide shift back into `r(c)`.
+## How the models are run
 
-### Usage
-
-```python
-from amici_batch_baseline import AMICIBaseline
-
-AMICIBaseline.setup_anndata(adata, batch_key="batch", labels_key="leiden", coord_obsm_key="spatial")
-model = AMICIBaseline(adata, n_heads=8)
-model.train(...)
-```
-
-`setup_anndata` is the same as AMICI's, plus a required `batch_key`: the `.obs` column with each cell's slice.
-
-In our experiments you don't call it directly: `experiments/3ct/run_amici_baseline.py --model baseline` swaps AMICIBaseline in for AMICI inside the AMICI benchmark scripts, so both models are trained and evaluated with exactly the same code.
-
-### Extra outputs
-
-- `model.technical_shift_table()`: `mu_{b,t} - mu_t` for every (slice, cell type, gene), i.e. the shift the baseline absorbs.
-- `model.residual_group_means(adata)`: mean residual per (slice, cell type). It's not forced to 0, so it shows how much group-wide shift attention put back into the residual.
+The experiment runners in `experiments/` train and evaluate every version with the same AMICI benchmark scripts (`amici_benchmark/`), sweep grid and train/test split, so the only difference between runs is the model class. See each experiment folder's README for the commands.
