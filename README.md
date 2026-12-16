@@ -14,7 +14,7 @@ This project extends AMICI with a **per-batch baseline mean**. The per-batch bas
 **What this repo contains:**
 - A batch-aware AMICI variant (`AMICIBaseline`)
 - A semi-synthetic benchmark (built on AMICI's PBMC benchmark) with controlled, induced batch effects
-- Comparisons of AMICI and AMICIBaseline on clean vs. batch-affected data across 10 dataset seeds
+- Comparisons of AMICI and AMICIBaseline on clean vs. batch-affected data across 4 dataset seeds
 - Application to real multi-sample data: Xenium breast cancer and MERFISH
 
 ## Repository structure
