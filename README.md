@@ -69,7 +69,7 @@ python data/3ct/induce_batch.py data/3ct/generated/3ct_twoslice_40.h5ad
 
 This writes `data/3ct/generated/3ct_twoslice_40.h5ad` (clean) and `data/3ct/generated/3ct_twoslice_40_induced.h5ad` (batch effect). To make another dataset, rerun both commands with a different `--seed`.
 
-We ran the experiments on 4 dataset seeds: [seed list].
+We ran the experiments on 5 dataset seeds: 40, 41, 42, 43, 44.
 
 Train both models on a dataset:
 

@@ -5,20 +5,19 @@ Runs the repo's OWN scripts (train_amici_model.py, the ground-truth scripts, the
 scripts and the PR scripts) in order, handing each the inputs/outputs Snakemake would have given it.
 Steps whose outputs already exist are skipped, so you can rerun after a crash and it resumes.
 
-    # clean condition
-    python run_amici_pipeline.py ../data/3ct_twoslice_40.h5ad --name 3ct_twoslice
+Run from the repository root. Train AMICIBaseline on the induced data, with the same fixed
+hyperparameters as the best original-AMICI run and the ground truth from the clean AMICI run
+(made by experiments/3ct/run_amici_pipeline.py):
 
-    # induced condition, with ground truth copied from the clean run
-    python run_amici_pipeline.py ../data/3ct_twoslice_40_induced.h5ad --name 3ct_twoslice_induced \
-        --gt-from ../results_twoslice/3ct_twoslice_40
+    python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
+        --name 3ct_twoslice_induced_baseline --seed 40 --model baseline \
+        --gt-from results/3ct/3ct_twoslice_40
 
-    # try the whole pipeline in a few minutes first (1 run, 3 epochs, separate results folder)
-    python run_amici_pipeline.py ../data/3ct_twoslice_40.h5ad --name smoke --smoke
+    # try the whole pipeline in a few minutes first (1 run, 3 epochs, results in results/3ct_smoke/)
+    python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
+        --name smoke_baseline --model baseline --smoke
 
-    # per-batch baseline model (AMICIBaseline from ~/batch_correction/amici_batch_baseline.py)
-    # on the induced data, same fixed settings, ground truth from the clean run
-    python run_amici_matched.py ../data/3ct_twoslice_40_induced.h5ad --name 3ct_twoslice_induced_baseline \
-        --model baseline --gt-from ../results_twoslice/3ct_twoslice_40
+--seed is only used in folder names, so always pass the dataset's seed.
 
 --model baseline swaps AMICI for AMICIBaseline inside every repo script (training, scoring), by
 replacing amici.AMICI before each script is loaded and the AMICI name in its globals afterwards.
@@ -74,10 +73,13 @@ import pandas as pd  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 BATCH_KEY = "batch"   # slide column in the two-slice benchmark files
-BENCH = HERE.parent
+REPO = HERE.parents[1]                             # repository root (this file is in experiments/3ct/)
+BENCH = REPO / "amici_benchmark"                   # the AMICI benchmark scripts this runner calls
+MODEL_DIR = REPO / "models" / "baseline"           # amici_batch_baseline.py
 sys.path.insert(0, str(BENCH))
 
-# Reduced CPU grid: 2 attention penalties x 2 L1 penalties x 2 seeds = 8 runs (4 run in parallel)
+# One fixed setting: the best hyperparameters and training seed from the original-AMICI sweep
+# (run_amici_pipeline.py), so AMICI and AMICIBaseline are compared at the same settings
 SWEEP = {
     "end_attention_penalty": [1e-3],
     "value_l1_penalty_coef": [1e-5],
@@ -290,15 +292,15 @@ def main():
     p.add_argument("dataset", help="two-slice .h5ad (clean or induced)")
     p.add_argument("--name", required=True, help="condition name, e.g. 3ct_twoslice or 3ct_twoslice_induced")
     p.add_argument("--seed", type=int, default=40, help="dataset seed (only used in folder names)")
-    p.add_argument("--results-dir", default=str(BENCH / "results_twoslice"))
+    p.add_argument("--results-dir", default=str(REPO / "results" / "3ct"))
     p.add_argument("--gt-from", default=None, help="copy ground truth from this (clean) run folder")
     p.add_argument("--grid", choices=["cpu", "repo"], default="cpu", help="cpu = 8 runs (default), repo = 63 runs")
     p.add_argument("--max-epochs", type=int, default=None, help="cap epochs per run (default: repo's 400 + early stopping)")
     p.add_argument("--threads-per-run", type=int, default=None, help="CPU threads per sweep worker (default nproc/4)")
-    p.add_argument("--smoke", action="store_true", help="1 run x 3 epochs into results_smoke/, to test the pipeline")
+    p.add_argument("--smoke", action="store_true", help="1 run x 3 epochs into results/3ct_smoke/, to test the pipeline")
     p.add_argument("--model", choices=["amici", "baseline"], default="amici",
                    help="amici = the repo's AMICI; baseline = AMICIBaseline (per-batch baseline)")
-    p.add_argument("--model-code-dir", default="~/batch_correction",
+    p.add_argument("--model-code-dir", default=str(MODEL_DIR),
                    help="folder containing amici_batch_baseline.py (for --model baseline)")
     p.add_argument("--steps", nargs="+", default=["gt", "train", "score", "pr"],
                    choices=["gt", "train", "score", "pr"], help="run only some steps")
@@ -306,8 +308,8 @@ def main():
 
     if args.smoke:
         args.max_epochs = args.max_epochs or 3
-        if args.results_dir == str(BENCH / "results_twoslice"):
-            args.results_dir = str(BENCH / "results_smoke")
+        if args.results_dir == str(REPO / "results" / "3ct"):
+            args.results_dir = str(REPO / "results" / "3ct_smoke")
 
     mp.set_start_method("fork", force=True)  # the repo's sweep workers rely on fork
     if args.model == "baseline":
