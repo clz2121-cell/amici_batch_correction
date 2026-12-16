@@ -4,19 +4,35 @@ The full results of our experiments are on Google Drive:
 
 **https://drive.google.com/drive/folders/1s_hsilizDmAmHg-WZUAFvETheq6EpsXG?usp=drive_link**
 
-To use them with this repo, download the folders into `results/3ct/`, the folder the experiment runners write to by default. Large files (trained models) are kept out of git, so the Drive folder is the complete copy.
+The Drive folder is the complete copy. Trained models are large and are kept out of git.
 
-## 3ct experiments
+## Folder structure
 
-For each of the 5 dataset seeds (40, 41, 42, 43, 44), there are three runs, each in its own folder `results/3ct/<name>_<seed>/`:
+```
+results/
+└── 3ct/
+    ├── original_AMICI/        # original AMICI
+    │   ├── seed40/
+    │   ├── seed41/
+    │   ├── seed42/
+    │   ├── seed43/
+    │   └── seed44/
+    └── baseline_AMICI/        # AMICIBaseline (per-batch baseline)
+        ├── seed40/
+        ├── ...
+        └── seed44/
+```
 
-| Folder | Model | Data | Made by |
-|---|---|---|---|
-| `3ct_twoslice_<seed>/` | Original AMICI | Clean | `experiments/3ct/run_amici_pipeline.py` |
-| `3ct_twoslice_induced_<seed>/` | Original AMICI | Batch effect in slice B | `experiments/3ct/run_amici_pipeline.py --gt-from …` |
-| `3ct_twoslice_induced_baseline_<seed>/` | AMICIBaseline | Batch effect in slice B | `experiments/3ct/run_amici_baseline.py --model baseline --gt-from …` |
+Each `seed<N>/` folder holds the runs for dataset seed N (the two-slice dataset made with `data/3ct/generate_two_slice.py --seed N`):
 
-Both induced runs use the clean run's ground truth (copied with `--gt-from`), so the batch effect isn't built into the "truth" they're scored against. The commands are in the root [`README.md`](../README.md).
+| Folder | Runs | Made by |
+|---|---|---|
+| `original_AMICI/seed<N>/` | Original AMICI on the clean data and on the induced data (batch effect in slice B) | `experiments/3ct/run_amici_pipeline.py` |
+| `baseline_AMICI/seed<N>/` | AMICIBaseline on the induced data | `experiments/3ct/run_amici_baseline.py --model baseline` |
+
+The induced runs are scored against the clean run's ground truth (copied with `--gt-from`), so the batch effect isn't built into the "truth". The commands are in the root [`README.md`](../README.md).
+
+The runners write each run to `results/3ct/<name>_<seed>/` by default, e.g. `3ct_twoslice_induced_40/`. To write straight into this layout instead, pass `--results-dir`, for example `--results-dir results/3ct/original_AMICI/seed40`.
 
 ## What's in each run folder
 
@@ -31,4 +47,4 @@ Both induced runs use the clean run's ground truth (copied with `--gt-from`), so
 | `pipeline_config.json` | The settings the runner used for this run (dataset, sweep grid, epochs) |
 | `saved_models/` | The trained model (`model.pt`) and the selected training seed. Not tracked in git |
 
-To compare the models, read the `summary.csv` from each run folder. The neighbor-interaction AUPRC is computed over all AMICI neighbor pairs, so it's comparable across our runs but not directly to the number in the AMICI paper (see the note in `experiments/3ct/run_amici_pipeline.py`).
+To compare the models, read the `summary.csv` from each run folder: original AMICI clean vs. induced shows how much the batch effect hurts, and original AMICI induced vs. AMICIBaseline induced shows how much the per-batch baseline recovers. The neighbor-interaction AUPRC is computed over all AMICI neighbor pairs, so it's comparable across our runs but not directly to the number in the AMICI paper (see the note in `experiments/3ct/run_amici_pipeline.py`).
