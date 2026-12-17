@@ -141,10 +141,6 @@ python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40_
 
 Each run writes to `results/3ct/<name>_<seed>/`, with a `summary.csv` holding the three AUPRCs. Run 1 has to finish before runs 2–4. Steps whose outputs already exist are skipped, so a crashed run can simply be rerun. Always pass `--seed`: it's only used in folder names, and it defaults to 40. Original AMICI sweeps 8 hyperparameter settings and keeps the best; AMICIBaseline trains once at the best original-AMICI setting, so both models are compared at the same settings.
 
-### Results
-
-[2–4 sentences, filled in once the results are final, e.g. mean AUPRC ± SD over the 5 seeds for each run and task.]
-
 ---
 
 ## 2. Xenium breast cancer
