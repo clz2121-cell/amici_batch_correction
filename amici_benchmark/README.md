@@ -30,9 +30,3 @@ The rest of the folder is kept for completeness and isn't used by our experiment
 - **Comparison methods** (`generate_gitiii_*`, `generate_ncem_*`, `generate_nichede_*`, `generate_cgcom_*`): scoring and precision-recall scripts for the other cell-cell interaction methods in the AMICI paper.
 - **Plotting** (`plot_boxplots.py`, `plot_pr_curves.py` in each task folder): the paper's own figure scripts.
 - **`length_scale_task/`**: the paper's length-scale evaluation.
-
-## Changes from the original
-
-None: every script in this folder is identical to the AMICI repo at `12e016d`.
-
-The scripts import `from amici import AMICI`. For the AMICIBaseline runs, `experiments/3ct/run_amici_baseline.py --model baseline` replaces `AMICI` with `AMICIBaseline` from `models/baseline/` inside each script before it runs, so both models are trained and evaluated by exactly the same unmodified code.
