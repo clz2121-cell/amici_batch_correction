@@ -22,7 +22,6 @@ This project extends AMICI with a **per-batch baseline mean**. The per-batch bas
 ```
 amici-batch-correction/
 ├── src/amici_batch/     # model, simulation, metrics, data loading, plotting
-├── configs/             # one YAML config per experiment
 ├── notebooks/           # exploration and final figure notebooks
 ├── data/                # one subfolder per dataset (3ct/, xenium/, merfish/); see data/README.md
 ├── results/
