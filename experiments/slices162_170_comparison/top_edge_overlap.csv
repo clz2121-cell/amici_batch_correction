@@ -1,0 +1,7 @@
+comparison,pair,jaccard
+clean vs induced (same seed),seed 4,0.4166666666666667
+clean vs induced (same seed),seed 7,0.17164179104477612
+clean vs induced (same seed),seed 13,0.2153846153846154
+clean vs clean (different seeds),seeds 4–7,0.5392156862745098
+clean vs clean (different seeds),seeds 4–13,0.5
+clean vs clean (different seeds),seeds 7–13,0.4811320754716981
