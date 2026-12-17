@@ -1,0 +1,15 @@
+{
+  "dataset": "clean",
+  "variant": "off",
+  "input": "${VALIDATION_ROOT}/data/raw/breast_cancer_42.h5ad",
+  "seed": 21,
+  "epochs": 400,
+  "train_only_profiles": true,
+  "train_only_residual_calibration": true,
+  "n_heads": 10,
+  "n_neighbors": 50,
+  "sender_adapter": false,
+  "gene_scope": "full_tissue_clean_DE_reference",
+  "spatial_scope": "held_out_receivers",
+  "transductive_neighbor_context": true
+}

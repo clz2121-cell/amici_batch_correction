@@ -1,0 +1,30 @@
+{
+  "dataset": "lognormal_sigma1",
+  "variant": "original",
+  "seed": 99,
+  "input_sha256": "4c737701ce4f6ba888a25a164ef508951cebcf5c896a4406a851e1035c0e39c3",
+  "clean_sha256": "264fa1445dbd871ae46eb10efde8c471f87b1180c7f40cea369b21228358f40c",
+  "splits_sha256": "ce99543f9981b9a5b2813415ecddd5dbe3e9af7c3e960f368ffdd30059b85fe0",
+  "interactions_sha256": "1c9e5f11a3b1e4feb3b093fa4f256018ffd743ca2ed1ed605b898c485d5343cb",
+  "baseline_source_sha256": "06f508e7134ca18f4c489ca16b285e2e4b7b4afb8783cdc99aad41ffc28bd013",
+  "epochs": 400,
+  "n_heads": 10,
+  "n_neighbors": 50,
+  "batch_size": 256,
+  "lr": 0.001,
+  "patience": 20,
+  "kappa": 10.0,
+  "value_l1": 1e-05,
+  "attention_schedule": [
+    1e-06,
+    1e-05,
+    15,
+    30
+  ],
+  "profile_scope": "outer_train_pool",
+  "gene_scope": "full_tissue_clean_DE_reference",
+  "spatial_scope": "held_out_receivers",
+  "sender_mode": "raw",
+  "preprocessing": "none",
+  "runner_sha256": "a52d3370f40b5cb08bcdbab65442c5f0940d8dca02d17c7175c6a27ca86b807b"
+}

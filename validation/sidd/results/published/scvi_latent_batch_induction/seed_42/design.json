@@ -1,0 +1,30 @@
+{
+  "model": "scvi.model.SCVI",
+  "layers": 2,
+  "hidden": 128,
+  "n_latent": 10,
+  "training_data": "original clean, non-test cells only",
+  "latent_dimension": 0,
+  "strengths": [
+    0.5,
+    1.0
+  ],
+  "perturbation_seed": 42,
+  "vae_training_seed": 42,
+  "per_type_base_delta": {
+    "B_Cells": 1.1182609113196313,
+    "DCIS": -1.0532423721864823,
+    "Endothelial": -0.9937022533841215,
+    "Invasive_Tumor": -1.04471063899589,
+    "Macrophages": 0.9925093539195872,
+    "Myoepi": 0.5288584302794925,
+    "T_Cells": 0.666817526019092
+  },
+  "decoder_effect": "paired ratio px.mean(z+shift)/px.mean(z) applied to original counts",
+  "count_projection": "deterministic largest-remainder rounding at original library total",
+  "ratio_clip": [
+    0.2,
+    5.0
+  ],
+  "no_batch_covariate": true
+}

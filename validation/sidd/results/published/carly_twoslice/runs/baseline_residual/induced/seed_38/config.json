@@ -1,0 +1,29 @@
+{
+  "variant": "baseline_residual",
+  "condition": "induced",
+  "seed": 38,
+  "hyperparams": {
+    "n_heads": 8,
+    "n_neighbors": 50,
+    "value_l1_penalty_coef": 1e-05,
+    "lr": 0.001,
+    "batch_size": 128,
+    "max_epochs": 50,
+    "patience": 20,
+    "start_val": 1e-06,
+    "end_val": 0.001,
+    "epoch_start": 10,
+    "epoch_end": 40,
+    "flavor": "linear",
+    "kappa": 10.0,
+    "min_group_count": 8
+  },
+  "epochs": 50,
+  "source_hash": "71ec8029826df418b7710f04104eb444cf133504257a10090d90fd641d0b988b",
+  "source_commits": [
+    "42f8ad09026fb36cc378612739ab3f5da3f1a30e",
+    "052e418384dbc592f345a9418a361b0b5b2d89f0",
+    "ea78c1854f8d7496b8da1a0e731accf6e0a3c21a"
+  ],
+  "amici_version": "0.1.0"
+}

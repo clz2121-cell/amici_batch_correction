@@ -38,3 +38,14 @@ split and interaction manifests in their expected locations.
 
 See experiments/carly_twoslice/README.md for the
 two-slice experimental protocol and hyperparameters.
+
+## Extended batch-effect validation
+
+- [Experiment documentation](EXPERIMENTS.md)
+- [Experiment scripts](scripts/)
+- [Real-data experiments](experiments/)
+- [Published results](results/published/)
+- [Reproducibility information](reproducibility/)
+
+See the experiment documentation for the mixed-batch
+input-centering limitation and interpretation of results.

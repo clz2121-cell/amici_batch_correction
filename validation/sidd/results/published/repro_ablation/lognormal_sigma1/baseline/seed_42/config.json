@@ -1,0 +1,15 @@
+{
+  "dataset": "lognormal_sigma1",
+  "variant": "baseline",
+  "input": "${VALIDATION_ROOT}/data/processed/sigma_cuda_sweep/lognormal_sigma_1_seed4101.h5ad",
+  "seed": 42,
+  "epochs": 400,
+  "train_only_profiles": true,
+  "train_only_residual_calibration": true,
+  "n_heads": 10,
+  "n_neighbors": 50,
+  "sender_adapter": false,
+  "gene_scope": "full_tissue_clean_DE_reference",
+  "spatial_scope": "held_out_receivers",
+  "transductive_neighbor_context": true
+}

@@ -1,0 +1,7 @@
+dataset,train_seed,task,scope,AP,positives,n
+clean,42,gene,interaction_1,0.935001314996949,167,500
+clean,42,gene,interaction_2,0.9719549763611455,294,500
+clean,42,gene,interaction_3,,0,500
+clean,42,gene,pooled,0.9446137185271011,461,1500
+clean,42,sender_geometric,pooled,0.18413167234835293,754,172750
+clean,42,receiver_pooled_test,pooled,0.5072431143562259,374,3455

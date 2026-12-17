@@ -1,0 +1,3 @@
+strength,batch_B_cells,originally_empty_cells,changed_count_fraction_B,mean_absolute_log_expression_change_B,ratio_clip_rate_B,mean_decoder_curvature_B,max_normalization_error,all_tests_passed
+0.5,19433,126,0.01918314207790871,0.003606909799053157,2.367107497555704e-06,0.25040853503815275,4.76837158203125e-07,True
+1.0,19433,126,0.033560438429475634,0.010205613518242165,0.011192610507898935,0.4004182269210008,4.76837158203125e-07,True

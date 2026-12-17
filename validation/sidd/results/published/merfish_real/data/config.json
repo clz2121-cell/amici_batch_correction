@@ -1,0 +1,18 @@
+{
+  "files": [
+    "results/merfish_real/raw/MERFISH_converted/Slice_8/Slice_8_float32.h5ad",
+    "results/merfish_real/raw/MERFISH_converted/Slice_9/Slice_9_float32.h5ad"
+  ],
+  "inspect": false,
+  "slice_key": "slice_id",
+  "file_slices": null,
+  "type_key": "ground_truth",
+  "coord_key": "spatial",
+  "coord_cols": null,
+  "layer": "X",
+  "expression": "normalized",
+  "target_sum": 10000.0,
+  "out": "results/merfish_real/data",
+  "seed": 22,
+  "min_group": 30
+}
