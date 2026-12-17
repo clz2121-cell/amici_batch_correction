@@ -1,0 +1,15 @@
+{
+  "dataset": "pc1",
+  "variant": "sender",
+  "input": "${VALIDATION_ROOT}/results/carly_pc1_amici_trial/shift_2_seed_0/carly_pc1_full.h5ad",
+  "seed": 21,
+  "epochs": 400,
+  "train_only_profiles": true,
+  "train_only_residual_calibration": true,
+  "n_heads": 10,
+  "n_neighbors": 50,
+  "sender_adapter": true,
+  "gene_scope": "full_tissue_clean_DE_reference",
+  "spatial_scope": "held_out_receivers",
+  "transductive_neighbor_context": true
+}

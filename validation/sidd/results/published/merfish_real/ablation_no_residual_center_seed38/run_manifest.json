@@ -1,0 +1,44 @@
+{
+  "args": {
+    "data": "results/merfish_real/data/pilot.h5ad",
+    "out": "results/merfish_real/ablation_no_residual_center_seed38",
+    "seed": 38,
+    "max_epochs": 50,
+    "smoke_test": false,
+    "device": "gpu",
+    "audit_only": false,
+    "variant": "no_residual_center",
+    "baseline_run": "results/merfish_real/seed38"
+  },
+  "hyperparameters": {
+    "n_heads": 8,
+    "n_neighbors": 50,
+    "value_l1_penalty_coef": 1e-05,
+    "lr": 0.001,
+    "batch_size": 128,
+    "max_epochs": 50,
+    "patience": 20,
+    "start_val": 1e-06,
+    "end_val": 0.001,
+    "epoch_start": 10,
+    "epoch_end": 40,
+    "flavor": "linear",
+    "kappa": 10.0,
+    "min_group_count": 8
+  },
+  "data_sha256": "a76def08d23738f125826a175a3a767d32b5c1ac2fbd3c6a700c4a2c122f9c96",
+  "source_sha256": {
+    "${VALIDATION_ROOT}/experiments/merfish_real/run_ablation.py": "c6a0d6186e89f1866b89a0595ae7311680b08a42a0bd2d629a702a253b02162f",
+    "${VALIDATION_ROOT}/external/amici/src/amici/_model.py": "e73159409a00269b6e9a8b614d7a09e72634841b2914ff04cceb665a3f578400",
+    "${VALIDATION_ROOT}/experiments/carly_twoslice/vendor/amici_batch.py": "3e2816a0bea9f5a5955b5f192261128a2c5b9f5557d278bbc2bdfb96be5f7313",
+    "${VALIDATION_ROOT}/external/amici/src/amici/_wandb_training_mixin.py": "77aeffd24b6443b3a3a2a8fa5b1ffddaf77d5a850b3c649abceb68c4b4699215",
+    "${VALIDATION_ROOT}/experiments/carly_twoslice/run.py": "391bff2114988b27893ad44b369f10a12b001a176464680b5bba71cae0b7293a",
+    "${VALIDATION_ROOT}/experiments/carly_twoslice/vendor/model_params.json": "803e0c1b6451549f3cd76919cdd8e21b88fb40a7a0a5fcce2b0ec9a19d195394",
+    "${VALIDATION_ROOT}/experiments/carly_twoslice/vendor/pipeline_config.json": "b2a834a80ee90a8e6e20926a96af90d5600e4d47083bb526e431e5486c22bcb7"
+  },
+  "git_sha": "dd5d4ccb80acd1285005d972a83ae36ddce634b3",
+  "amici_import": "${VALIDATION_ROOT}/external/amici/src/amici/__init__.py",
+  "torch_version": "2.6.0+cu124",
+  "coordinate_units": "native supplied coordinates; physical units not independently verified",
+  "data_scope": "two adjacent sections of Mouse1; no independent donors, no interaction ground truth"
+}

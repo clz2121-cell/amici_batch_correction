@@ -1,0 +1,23 @@
+{
+  "condition": "clean",
+  "name": "clean_matched",
+  "data_path": "data/raw/breast_cancer_42.h5ad",
+  "sim_seed": 42,
+  "train_seed": 42,
+  "n_heads": 10,
+  "lr": 0.001,
+  "max_epochs": 400,
+  "batch_size_requested": 256,
+  "value_l1_penalty_coef": 1e-05,
+  "attention_penalty": [
+    1e-06,
+    1e-05,
+    15,
+    30
+  ],
+  "split_manifest": "results/clean_baseline/manifests/splits.csv",
+  "training_cells": 31851,
+  "validation_cells": 3539,
+  "test_cells": 3455,
+  "early_stopping_patience": 20
+}

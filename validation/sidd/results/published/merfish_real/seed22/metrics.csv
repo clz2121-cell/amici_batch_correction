@@ -1,0 +1,11 @@
+model,metric,section,value,n
+amici,mse,all,0.2649515474084006,1129
+amici,mse,Slice_8,0.2669714743897116,546
+amici,mse,Slice_9,0.2630598147638109,583
+amicibatch,mse,all,0.26242449312948735,1129
+amicibatch,mse,Slice_8,0.26410814392187937,546
+amicibatch,mse,Slice_9,0.2608476949602832,583
+amici,spearman,8_vs_9,0.5592890677397719,71
+amici,top10_overlap_fraction,8_vs_9,0.4,71
+amicibatch,spearman,8_vs_9,0.8221663313212608,71
+amicibatch,top10_overlap_fraction,8_vs_9,0.7,71

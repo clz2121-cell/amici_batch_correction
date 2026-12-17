@@ -1,0 +1,5 @@
+{
+  "batch_baseline": true,
+  "center_residual": true,
+  "center_inputs": true
+}

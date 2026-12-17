@@ -1,0 +1,37 @@
+{
+  "model": "amicibatch",
+  "seed": 38,
+  "max_epochs": 50,
+  "hyperparameters": {
+    "n_heads": 8,
+    "n_neighbors": 50,
+    "value_l1_penalty_coef": 1e-05,
+    "lr": 0.001,
+    "batch_size": 128,
+    "max_epochs": 50,
+    "patience": 20,
+    "start_val": 1e-06,
+    "end_val": 0.001,
+    "epoch_start": 10,
+    "epoch_end": 40,
+    "flavor": "linear",
+    "kappa": 10.0,
+    "min_group_count": 8
+  },
+  "model_kwargs": {
+    "n_heads": 8,
+    "value_l1_penalty_coef": 1e-05,
+    "batch_baseline": true,
+    "center_residual": true,
+    "center_inputs": true,
+    "kappa": 10.0,
+    "min_group_count": 8
+  },
+  "train": 9225,
+  "validation": 1129,
+  "test": 1129,
+  "neighbor_context": "train only, same slice, different cell type",
+  "profile_fit": "train only",
+  "checkpoint_selection": "minimum validation ELBO, pre-final-calibration",
+  "score": "mean over 8 heads, excludes dummy, not renormalized"
+}

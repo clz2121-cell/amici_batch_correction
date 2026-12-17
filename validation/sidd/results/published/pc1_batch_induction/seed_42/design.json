@@ -1,0 +1,41 @@
+{
+  "method": "Carly-style PCA PC1 per-cell-type shift with count projection",
+  "source": "${VALIDATION_ROOT}/data/raw/breast_cancer_42.h5ad",
+  "seed": 42,
+  "batch_B_only": true,
+  "strengths": [
+    0.5,
+    1.0,
+    2.0
+  ],
+  "per_cell_type_pc1_sd": {
+    "B_Cells": 0.9365227222442627,
+    "DCIS": 2.255558967590332,
+    "Endothelial": 9.635151863098145,
+    "Invasive_Tumor": 0.936157763004303,
+    "Macrophages": 1.2481715679168701,
+    "Myoepi": 3.1934056282043457,
+    "T_Cells": 0.3687801659107208
+  },
+  "per_cell_type_signed_multiplier": {
+    "B_Cells": 1.2739560485559633,
+    "DCIS": -1.3585979199113825,
+    "Endothelial": -1.1973680290593638,
+    "Invasive_Tumor": -1.475622351636756,
+    "Macrophages": 1.261139701990353,
+    "Myoepi": 0.6281136326755459,
+    "T_Cells": 0.9503859378955671
+  },
+  "per_cell_type_base_delta": {
+    "B_Cells": 1.193088786613175,
+    "DCIS": -3.0643977216056904,
+    "Endothelial": -11.536822796005483,
+    "Invasive_Tumor": -1.3814153197474144,
+    "Macrophages": 1.5741187191955133,
+    "Myoepi": 2.005821609737965,
+    "T_Cells": 0.35048348385634326
+  },
+  "counts": "largest remainder integer projection at original library size",
+  "X": "original frozen normalization target, log1p",
+  "PCA": "center/scale clean X, clip scaled values at +/-10, PCA(35)"
+}

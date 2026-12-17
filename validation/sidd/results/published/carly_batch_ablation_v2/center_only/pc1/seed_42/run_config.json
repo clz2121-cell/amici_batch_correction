@@ -1,0 +1,19 @@
+{
+  "variant": "center_only",
+  "dataset": "pc1",
+  "seed": 42,
+  "n_heads": 10,
+  "n_neighbors": 50,
+  "train_cells": 31851,
+  "validation_cells": 3539,
+  "test_cells": 3455,
+  "max_epochs": 400,
+  "learning_rate": 0.001,
+  "batch_size_requested": 256,
+  "max_early_stopping_patience": 20,
+  "switches": {
+    "batch_baseline": false,
+    "center_residual": true,
+    "center_inputs": false
+  }
+}

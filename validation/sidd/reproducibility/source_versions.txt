@@ -1,0 +1,11 @@
+]633;E;for dir in "$SRC" "$SRC/external/amici" "$SRC/external/carly_batch_correction";0aef1fb9-8275-4c71-9375-06ceb85daa68]633;CSOURCE: amici-batch-effects
+dd5d4ccb80acd1285005d972a83ae36ddce634b3
+Working tree: modified
+
+SOURCE: amici
+ea78c1854f8d7496b8da1a0e731accf6e0a3c21a
+Working tree: clean
+
+SOURCE: carly_batch_correction
+Not an independent Git checkout
+
