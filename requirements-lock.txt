@@ -172,3 +172,4 @@ zarr==3.1.5
 zipp==4.1.2
 # added after the VM freeze: used by the tutorial notebook to download data and trained runs
 gdown==6.5.2
+ipykernel==7.1.0
