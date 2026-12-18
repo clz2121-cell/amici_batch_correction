@@ -5,15 +5,15 @@ Team: Siddhartha Reddy, Carly Zhao, Aditya Arun
 
 ## Overview
 
-[AMICI](https://github.com/azizilab/amici) (Attention-Mechanism Interpretation of Cell–cell Interactions) is an interpretable, attention-based model that infers cell–cell interactions from single-cell-resolution spatial transcriptomics data. A receiver cell attends to its neighboring sender cells, and the attention-weighted combination of their influences explains how the receiver's expression departs from its cell-type baseline.
+[AMICI](https://github.com/azizilab/amici) predicts each cell's expression as a cell-type baseline plus an attention-based residual from its spatial neighbors, and reads cell–cell interactions from that residual. When several tissue sections are trained together, technical shifts between them (batch effects) end up in the residual and can be mistaken for interactions. This repo tests three changes to AMICI:
 
-When AMICI is trained on several tissue slices at once, all slices share the same cell-type baselines. Technical differences between slices (batch effects) then have nowhere to go except the neighborhood residual, so the model can mistake them for cell–cell interactions.
+| Change | What it does |
+|---|---|
+| **Per-batch baseline** | each (batch, cell type) gets its own mean, which absorbs additive shifts between batches |
+| **Residual centering** | the residual must average to zero within each (batch, cell type) group |
+| **Neighbor input centering** | each neighbor's expression is centered on its own (batch, cell type) mean before attention |
 
-This project extends AMICI with a **per-batch baseline mean** (AMICIBaseline). Each slice gets its own cell-type baseline, which absorbs technical shifts between slices and leaves the attention-based residual to capture neighborhood-driven biology. We test it on three datasets:
-
-1. [**3ct synthetic**](#1-3ct-synthetic-benchmark): a semi-synthetic two-slice benchmark with planted interactions and a controlled batch effect
-2. [**Xenium breast cancer**](#2-xenium-breast-cancer): real multi-sample data
-3. [**MERFISH**](#3-merfish): real multi-sample data
+**AMICIBaseline** has only the per-batch baseline; **AMICIBatch** has all three. They are evaluated on three datasets: a 3ct synthetic two-slice benchmark, a semi-synthetic Xenium breast cancer benchmark, and two real MERFISH sections.
 
 ## Repository structure
 
@@ -21,24 +21,27 @@ This project extends AMICI with a **per-batch baseline mean** (AMICIBaseline). E
 amici_batch_correction/
 ├── environment.yml          # conda environment for the 3ct experiment
 ├── requirements-lock.txt    # exact package versions (pip / uv)
-├── data/                    # one subfolder per dataset: scripts to build or prepare it
-│   └── 3ct/                 # 3ct synthetic two-slice data (see data/3ct/README.md)
-├── models/
-│   └── baseline/            # AMICIBaseline (see models/README.md)
-├── amici_benchmark/         # the AMICI authors' benchmark scripts (training + evaluation), unmodified
-├── experiments/
-│   └── 3ct/                 # runners: original AMICI and AMICIBaseline on the 3ct data
-├── notebooks/
-│   └── 3ct_tutorial.ipynb   # the 3ct experiment end to end, using our trained models
-├── results/                 # run outputs (see results/README.md)
-└── validation/              # additional validation experiments
+├── data/3ct/                # generate the 3ct two-slice data and induce the batch effect
+├── models/baseline/         # AMICIBaseline
+├── amici_benchmark/         # the AMICI authors' benchmark scripts (training + scoring), unmodified
+├── experiments/3ct/         # runners: original AMICI and AMICIBaseline on 3ct
+├── notebooks/               # 3ct_tutorial.ipynb: the 3ct experiment with our trained models
+├── results/3ct/             # 3ct outputs and summary over dataset seeds
+└── validation/sidd/         # Xenium and MERFISH experiments and AMICIBatch ablations (own environment)
+    ├── experiments/         # MERFISH pipeline, 3ct ablations, batch diagnostics
+    ├── scripts/             # Xenium runners, batch-effect simulations, summaries
+    ├── src/                 # shared simulation and evaluation code
+    ├── configs/             # dataset provenance and simulation settings
+    ├── reproducibility/     # package versions, source commits, input checksums
+    └── results/published/   # result snapshots
 ```
 
-## Installation
+---
 
-Clone the repo and set up the environment once, from the repo folder.
+## 1. 3ct synthetic benchmark
 
-**With conda:**
+### Setup
+
 ```bash
 git clone https://github.com/clz2121-cell/amici_batch_correction.git
 cd amici_batch_correction
@@ -131,62 +134,60 @@ bash scripts/run_breast_final.sh coherence 21 42 99
 Architecture ablations (e.g., per-batch baseline + residual centering, without input centering):
 
 ```bash
-# Run 1: original AMICI, clean (also makes the ground truth the other runs are scored against)
-python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40.h5ad \
-    --name 3ct_twoslice --seed 40
-
-# Run 2: original AMICI, induced
-python experiments/3ct/run_amici_pipeline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
-    --name 3ct_twoslice_induced --seed 40 --gt-from results/3ct/3ct_twoslice_40
-
-# Run 3: AMICIBaseline, clean
-python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40.h5ad \
-    --name 3ct_twoslice_baseline --seed 40 --model baseline \
-    --gt-from results/3ct/3ct_twoslice_40
-
-# Run 4: AMICIBaseline, induced
-python experiments/3ct/run_amici_baseline.py data/3ct/generated/3ct_twoslice_40_induced.h5ad \
-    --name 3ct_twoslice_induced_baseline --seed 40 --model baseline \
-    --gt-from results/3ct/3ct_twoslice_40
+python scripts/repro_ablation.py --dataset lognormal_sigma1 \
+    --input data/processed/sigma_cuda_sweep/lognormal_sigma_1_seed4101.h5ad \
+    --variant idea1 --seed 42 --epochs 400 --score-interactions
 ```
 
-Each run writes to `results/3ct/<name>_<seed>/`, with a `summary.csv` holding the three AUPRCs. Run 1 has to finish before runs 2–4. Steps whose outputs already exist are skipped, so a crashed run can simply be rerun. Always pass `--seed`: it's only used in folder names, and it defaults to 40. Original AMICI sweeps 8 hyperparameter settings and keeps the best; AMICIBaseline trains once at the best original-AMICI setting, so both models are compared at the same settings.
+Other simulations and diagnostics:
+
+| Purpose | Script |
+|---|---|
+| Log-normal magnitude sweep | `scripts/sigma_amici_sweep.py` |
+| Global vs. cell-type-specific effects | `scripts/celltype_vs_gene_induction.py` |
+| PC1 perturbations | `scripts/pc1_batch_induction.py`, `scripts/pc1_nonlinear_batch_v2.py` |
+| scVI latent-space perturbation | `scripts/scvi_latent_batch_induction.py` |
+| Batch-strength diagnostics | `experiments/batch_validation/diagnose.py` |
+
+Variants, switches and protocols: [`EXPERIMENTS.md`](validation/sidd/EXPERIMENTS.md).
+
+### MERFISH
+
+Two adjacent mouse hypothalamus sections (Slices 8 and 9, Mouse1) from the [SpaBEAT MERFISH dataset](https://zenodo.org/records/21319752).
+
+```bash
+# 1. Download and prepare the two sections
+python experiments/merfish_real/download.py --out results/merfish_real/raw
+python -m zipfile -e results/merfish_real/raw/MERFISH_converted.zip results/merfish_real/raw
+python experiments/merfish_real/prepare.py \
+    results/merfish_real/raw/MERFISH_converted/Slice_8/Slice_8_float32.h5ad \
+    results/merfish_real/raw/MERFISH_converted/Slice_9/Slice_9_float32.h5ad \
+    --slice-key slice_id --type-key ground_truth --coord-key spatial \
+    --expression normalized --seed 22 --out results/merfish_real/data
+
+# 2. Train original AMICI and AMICIBatch, then evaluate
+for seed in 22 38 42; do
+  python experiments/merfish_real/run_pair.py --data results/merfish_real/data/pilot.h5ad \
+      --out "results/merfish_real/seed${seed}" --seed "$seed" --max-epochs 50 --device gpu
+  python experiments/merfish_real/evaluate.py --data results/merfish_real/data/pilot.h5ad \
+      --run "results/merfish_real/seed${seed}" --min-receivers 10 --top-k 10
+done
+```
+
+Use `--device cpu` without a GPU. For ablations, run `experiments/merfish_real/run_ablation.py` with `--variant no_residual_center`, `baseline_only`, `no_baseline` or `no_input_center` (plus `--baseline-run results/merfish_real/seed<seed>`), then `evaluate.py` on its output.
+
+### 3ct ablations
+
+Additional 3ct experiments (all combinations of the three changes, batch-strength sweep, preprocessing comparisons) are in [`experiments/carly_twoslice/`](validation/sidd/experiments/carly_twoslice/README.md):
+
+```bash
+for stage in reproduction ablation frozen preprocessing severity; do
+  bash experiments/carly_twoslice/run_stage.sh "$stage" 22 38 42
+done
+python experiments/carly_twoslice/summary.py
+```
 
 ---
-
-## 2. Xenium breast cancer
-
-*To be filled in.*
-
-### The data
-
-### The experiment
-
-### How to run it
-
-### Results
-
----
-
-## 3. MERFISH
-
-*To be filled in.*
-
-### The data
-
-### The experiment
-
-### How to run it
-
-### Results
-
----
-
-## Limitations
-
-- AMICIBaseline only corrects the mean: an additive per-slice, per-cell-type offset. A multiplicative batch effect wouldn't be fully removed.
-- The residual isn't centered, so attention can still learn to add part of a group-wide shift back into the residual.
-- [Add others, e.g. from the Xenium and MERFISH experiments.]
 
 ## Contributors
 
@@ -199,10 +200,8 @@ Each run writes to `results/3ct/<name>_<seed>/`, with a `summary.csv` holding th
 ## References
 
 - Hong, J., Desai, K., et al. AMICI: Attention Mechanism Interpretation of Cell–cell Interactions. *bioRxiv* (2025). doi:10.1101/2025.09.22.677860
-- 10x Genomics. Fresh 68k PBMCs (Donor A). [citation]
-- [Xenium dataset citation]
-- [MERFISH dataset citation]
-
-## Acknowledgments
+- 10x Genomics. Fresh 68k PBMCs (Donor A).
+- Xenium breast cancer benchmark: [dataset provenance](validation/sidd/configs/dataset_provenance.json)
+- SpaBEAT MERFISH dataset (Mouse1, Slices 8 and 9). [Zenodo 21319752](https://zenodo.org/records/21319752)
 
 This project builds on the [AMICI codebase](https://github.com/azizilab/amici) (CC BY-NC 4.0); `amici_benchmark/` holds the authors' benchmark scripts, unmodified.
