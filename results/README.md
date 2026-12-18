@@ -1,10 +1,8 @@
 # Results
 
-The full results of our experiments are on Google Drive:
+The full results of the 3ct experiments are on Google Drive:
 
 **https://drive.google.com/drive/folders/1s_hsilizDmAmHg-WZUAFvETheq6EpsXG?usp=drive_link**
-
-The Drive folder is the complete copy. Trained models are large and are kept out of git.
 
 ## Folder structure
 
