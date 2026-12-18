@@ -5,9 +5,7 @@ Team: Siddhartha Reddy, Carly Zhao, Aditya Arun
 
 ## Overview
 
-[AMICI](https://github.com/azizilab/amici) predicts each cell's expression as a cell-type baseline plus an attention-based residual from its spatial neighbors, and reads cell–cell interactions from that residual. When several tissue sections are trained together, they share one baseline per cell type, so technical shifts between sections (batch effects) end up in the residual and can be mistaken for interactions.
-
-We test three changes to AMICI:
+[AMICI](https://github.com/azizilab/amici) predicts each cell's expression as a cell-type baseline plus an attention-based residual from its spatial neighbors, and reads cell–cell interactions from that residual. When several tissue sections are trained together, technical shifts between them (batch effects) end up in the residual and can be mistaken for interactions. This repo tests three changes to AMICI:
 
 | Change | What it does |
 |---|---|
@@ -15,27 +13,34 @@ We test three changes to AMICI:
 | **Residual centering** | the residual must average to zero within each (batch, cell type) group |
 | **Neighbor input centering** | each neighbor's expression is centered on its own (batch, cell type) mean before attention |
 
-**AMICIBaseline** has only the per-batch baseline; **AMICIBatch** has all three. We evaluate them on three datasets:
-
-1. [3ct synthetic](#1-3ct-synthetic-benchmark): two slices with planted interactions and a controlled batch effect
-2. [Xenium breast cancer](#2-xenium-breast-cancer): semi-synthetic, with simulated batch effects on real tissue coordinates
-3. [MERFISH](#3-merfish): two real mouse hypothalamus sections, no added batch effect
+**AMICIBaseline** has only the per-batch baseline; **AMICIBatch** has all three. They are evaluated on three datasets: a 3ct synthetic two-slice benchmark, a semi-synthetic Xenium breast cancer benchmark, and two real MERFISH sections.
 
 ## Repository structure
 
 ```
 amici_batch_correction/
-├── environment.yml, requirements-lock.txt   # environment for the 3ct experiment
+├── environment.yml          # conda environment for the 3ct experiment
+├── requirements-lock.txt    # exact package versions (pip / uv)
 ├── data/3ct/                # generate the 3ct two-slice data and induce the batch effect
 ├── models/baseline/         # AMICIBaseline
-├── amici_benchmark/         # the AMICI authors' benchmark scripts, unmodified
+├── amici_benchmark/         # the AMICI authors' benchmark scripts (training + scoring), unmodified
 ├── experiments/3ct/         # runners: original AMICI and AMICIBaseline on 3ct
 ├── notebooks/               # 3ct_tutorial.ipynb: the 3ct experiment with our trained models
-├── results/3ct/             # 3ct summary over 5 seeds (tables, stats, figure)
-└── validation/sidd/         # Xenium and MERFISH experiments, AMICIBatch ablations (own environment)
+├── results/3ct/             # 3ct outputs and summary over dataset seeds
+└── validation/sidd/         # Xenium and MERFISH experiments and AMICIBatch ablations (own environment)
+    ├── experiments/         # MERFISH pipeline, 3ct ablations, batch diagnostics
+    ├── scripts/             # Xenium runners, batch-effect simulations, summaries
+    ├── src/                 # shared simulation and evaluation code
+    ├── configs/             # dataset provenance and simulation settings
+    ├── reproducibility/     # package versions, source commits, input checksums
+    └── results/published/   # result snapshots
 ```
 
-## Installation (3ct experiment)
+---
+
+## 1. 3ct synthetic benchmark
+
+### Setup
 
 ```bash
 git clone https://github.com/clz2121-cell/amici_batch_correction.git
@@ -44,24 +49,22 @@ conda env create -f environment.yml && conda activate amici-batch
 python -m ipykernel install --user --name amici-batch --display-name "Python (amici-batch)"
 ```
 
-Without conda, use `uv venv --python 3.11 .venv311` and `uv pip install -r requirements-lock.txt --index-strategy unsafe-best-match`. Tested with Python 3.11, PyTorch 2.15.0 (CPU), amici-st `12e016d` and scvi-tools 1.2.2. The Xenium and MERFISH experiments use a separate environment; see [`validation/sidd/`](validation/sidd/README.md).
+Without conda: `uv venv --python 3.11 .venv311`, activate it, then `uv pip install -r requirements-lock.txt --index-strategy unsafe-best-match`. Tested with Python 3.11, PyTorch 2.15.0 (CPU), amici-st `12e016d` and scvi-tools 1.2.2. A GPU is not required.
 
----
+### Option A: tutorial with our trained models (a few minutes)
 
-## 1. 3ct synthetic benchmark
+Open [`notebooks/3ct_tutorial.ipynb`](notebooks/3ct_tutorial.ipynb), choose the **Python (amici-batch)** kernel and run all cells. It downloads the seed-44 datasets and trained models from the repo's GitHub releases (`tutorial-data`, `tutorial-data-models`), shows the batch effect, and runs and scores the four runs without retraining.
 
-**Data.** AMICI's PBMC benchmark (10x Fresh 68k PBMCs, 500 highly variable genes, three Leiden clusters), laid out as two slices of 20,000 cells each, with two planted interactions (cluster `0` → `2`, length scale 10; cluster `3` → `0`, length scale 20). Each dataset seed has a **clean** version and an **induced** version, in which every slice-B cell of a type is shifted along PC1 by the same amount. Seeds 40–44. Details: [`data/3ct/README.md`](data/3ct/README.md).
+### Option B: from scratch
 
-**Experiment.** Original AMICI and AMICIBaseline, each trained on clean and induced data, with identical hyperparameters and splits; all runs are scored by AUPRC against the clean ground truth.
-
-**Run it**
-
-- *With our trained models (a few minutes):* open [`notebooks/3ct_tutorial.ipynb`](notebooks/3ct_tutorial.ipynb) with the **Python (amici-batch)** kernel and run all cells. It downloads the seed-44 data and trained models from the repo's GitHub releases (`tutorial-data`, `tutorial-data-models`).
-- *From scratch (seed 40 shown):*
+Run from the repo root. Shown for dataset seed 40; repeat with another `--seed` for each dataset (we used 40–44).
 
 ```bash
+# 1. Generate the clean two-slice data and the induced version (PC1 shift on slice B)
 python data/3ct/generate_two_slice.py --seed 40
 python data/3ct/induce_batch.py data/3ct/generated/3ct_twoslice_40.h5ad
+
+# 2. Train and score the four runs
 D=data/3ct/generated; GT=results/3ct/3ct_twoslice_40
 python experiments/3ct/run_amici_pipeline.py $D/3ct_twoslice_40.h5ad --name 3ct_twoslice --seed 40
 python experiments/3ct/run_amici_pipeline.py $D/3ct_twoslice_40_induced.h5ad --name 3ct_twoslice_induced --seed 40 --gt-from $GT
@@ -69,69 +72,129 @@ python experiments/3ct/run_amici_baseline.py $D/3ct_twoslice_40.h5ad --name 3ct_
 python experiments/3ct/run_amici_baseline.py $D/3ct_twoslice_40_induced.h5ad --name 3ct_twoslice_induced_baseline --seed 40 --model baseline --gt-from $GT
 ```
 
-Each run writes `results/3ct/<name>_<seed>/summary.csv`. The first run must finish first (it makes the ground truth); finished steps are skipped on rerun.
+- The first run makes the ground truth that the other three are scored against, so it must finish first.
+- Each run writes to `results/3ct/<name>_<seed>/`; `summary.csv` holds the gene, sender and receiver AUPRCs.
+- Finished steps are skipped on rerun, so a crashed run can simply be restarted.
+- Always pass `--seed`: it's only used in folder names and defaults to 40.
 
-**Results** (mean AUPRC over 5 seeds; paired t-test, AMICIBaseline vs. AMICI)
-
-| Data | Model | Gene | Sender | Receiver |
-|---|---|---:|---:|---:|
-| Clean | AMICI | 0.94 | 0.40 | 0.90 |
-| Clean | AMICIBaseline | 0.94 | 0.43 | 0.87 |
-| Induced | AMICI | 0.39 | 0.20 | 0.54 |
-| Induced | AMICIBaseline | **0.76** (p = 0.002) | 0.43 (p = 0.051) | **0.82** (p = 0.041) |
-
-The batch effect sharply lowers AMICI's performance; the per-batch baseline recovers most of it and changes nothing on clean data (all p ≥ 0.46). Tables, tests and figure: [`results/3ct/`](results/3ct/).
+Data-generation options (cells per slice, gap between slices, shift size and mode) are in [`data/3ct/README.md`](data/3ct/README.md).
 
 ---
 
-## 2. Xenium breast cancer
+## 2. Xenium breast cancer and MERFISH
 
-**Data.** AMICI's semi-synthetic breast cancer benchmark: 38,845 cells, 500 genes, seven cell types, real Xenium coordinates with simulated expression and three planted interactions. We split the tissue into two batches and perturb batch B with an additive PC1 shift or a multiplicative log-normal perturbation (σ = 1), and compare random vs. spatially coherent batch assignments.
+These experiments live in [`validation/sidd/`](validation/sidd/README.md), with their own environment and pinned AMICI source. Run all commands from `validation/sidd/`.
 
-**Experiment.** Original AMICI vs. AMICIBaseline, plus AMICIBatch ablations; three training seeds (21, 42, 99), fixed split. Code, commands and input locations: [`validation/sidd/`](validation/sidd/README.md) and [`EXPERIMENTS.md`](validation/sidd/EXPERIMENTS.md).
+### Setup
 
-**Results** (mean AP over three seeds, original AMICI → AMICIBaseline)
+Use a Python 3.11 environment matching [`reproducibility/environment_versions.txt`](validation/sidd/reproducibility/environment_versions.txt) (we used a conda env named `amici-gpu`, PyTorch 2.6.0 + CUDA 12.4, scvi-tools 1.2.2). Then fetch the pinned sources:
 
-| Condition | Gene | Sender | Receiver |
-|---|---:|---:|---:|
-| Clean | 0.938 → 0.921 | 0.207 → 0.194 | 0.549 → 0.521 |
-| PC1 shift | 0.912 → 0.929 | 0.259 → 0.329 | 0.548 → 0.625 |
-| Log-normal σ = 1 | 0.903 → 0.909 | 0.211 → 0.212 | 0.595 → 0.657 |
+```bash
+cd validation/sidd
+git clone https://github.com/azizilab/amici.git external/amici
+git -C external/amici checkout --detach ea78c1854f8d7496b8da1a0e731accf6e0a3c21a
+export PYTHONPATH="$PWD/external/amici/src${PYTHONPATH:+:$PYTHONPATH}"
+bash experiments/carly_twoslice/setup_sources.sh
+mkdir -p external/carly_batch_correction
+cp experiments/carly_twoslice/vendor/amici_batch.py external/carly_batch_correction/
+```
 
-With a randomly scattered batch, the baseline recovered most of the loss from the PC1 shift (sender AP 0.133 → 0.238). With a spatially coherent batch, it did worse than AMICI (0.289 → 0.199), so its benefit depends on how the batch is arranged in the tissue. [Full results](validation/sidd/results/published/breast_final_validation/).
+### Xenium breast cancer
+
+The input data are not in git. Restore them to these paths (relative to `validation/sidd/`) and check them against [`reproducibility/input_hashes.sha256`](validation/sidd/reproducibility/input_hashes.sha256):
+
+| Input | Path |
+|---|---|
+| Clean benchmark | `data/raw/breast_cancer_42.h5ad` |
+| PC1-shift input | `results/carly_pc1_amici_trial/shift_2_seed_0/carly_pc1_full.h5ad` |
+| Log-normal σ = 1 input | `data/processed/sigma_cuda_sweep/lognormal_sigma_1_seed4101.h5ad` |
+| Fixed splits | `results/clean_baseline/manifests/splits.csv` |
+| Interaction rules | `results/clean_baseline/manifests/interactions.json` |
+
+Original AMICI vs. AMICIBaseline:
+
+```bash
+for seed in 21 42 99; do
+  for dataset in clean pc1 lognormal_sigma1; do
+    for variant in original baseline; do
+      python scripts/breast_carly_baseline.py --dataset "$dataset" --variant "$variant" \
+          --seed "$seed" --score-interactions
+    done
+  done
+done
+```
+
+Random vs. spatially coherent batch assignment:
+
+```bash
+python scripts/breast_final_prepare.py
+bash scripts/run_breast_final.sh coherence 21 42 99
+```
+
+Architecture ablations (e.g., per-batch baseline + residual centering, without input centering):
+
+```bash
+python scripts/repro_ablation.py --dataset lognormal_sigma1 \
+    --input data/processed/sigma_cuda_sweep/lognormal_sigma_1_seed4101.h5ad \
+    --variant idea1 --seed 42 --epochs 400 --score-interactions
+```
+
+Other simulations and diagnostics:
+
+| Purpose | Script |
+|---|---|
+| Log-normal magnitude sweep | `scripts/sigma_amici_sweep.py` |
+| Global vs. cell-type-specific effects | `scripts/celltype_vs_gene_induction.py` |
+| PC1 perturbations | `scripts/pc1_batch_induction.py`, `scripts/pc1_nonlinear_batch_v2.py` |
+| scVI latent-space perturbation | `scripts/scvi_latent_batch_induction.py` |
+| Batch-strength diagnostics | `experiments/batch_validation/diagnose.py` |
+
+Variants, switches and protocols: [`EXPERIMENTS.md`](validation/sidd/EXPERIMENTS.md).
+
+### MERFISH
+
+Two adjacent mouse hypothalamus sections (Slices 8 and 9, Mouse1) from the [SpaBEAT MERFISH dataset](https://zenodo.org/records/21319752).
+
+```bash
+# 1. Download and prepare the two sections
+python experiments/merfish_real/download.py --out results/merfish_real/raw
+python -m zipfile -e results/merfish_real/raw/MERFISH_converted.zip results/merfish_real/raw
+python experiments/merfish_real/prepare.py \
+    results/merfish_real/raw/MERFISH_converted/Slice_8/Slice_8_float32.h5ad \
+    results/merfish_real/raw/MERFISH_converted/Slice_9/Slice_9_float32.h5ad \
+    --slice-key slice_id --type-key ground_truth --coord-key spatial \
+    --expression normalized --seed 22 --out results/merfish_real/data
+
+# 2. Train original AMICI and AMICIBatch, then evaluate
+for seed in 22 38 42; do
+  python experiments/merfish_real/run_pair.py --data results/merfish_real/data/pilot.h5ad \
+      --out "results/merfish_real/seed${seed}" --seed "$seed" --max-epochs 50 --device gpu
+  python experiments/merfish_real/evaluate.py --data results/merfish_real/data/pilot.h5ad \
+      --run "results/merfish_real/seed${seed}" --min-receivers 10 --top-k 10
+done
+```
+
+Use `--device cpu` without a GPU. For ablations, run `experiments/merfish_real/run_ablation.py` with `--variant no_residual_center`, `baseline_only`, `no_baseline` or `no_input_center` (plus `--baseline-run results/merfish_real/seed<seed>`), then `evaluate.py` on its output.
+
+### 3ct ablations
+
+Additional 3ct experiments (all combinations of the three changes, batch-strength sweep, preprocessing comparisons) are in [`experiments/carly_twoslice/`](validation/sidd/experiments/carly_twoslice/README.md):
+
+```bash
+for stage in reproduction ablation frozen preprocessing severity; do
+  bash experiments/carly_twoslice/run_stage.sh "$stage" 22 38 42
+done
+python experiments/carly_twoslice/summary.py
+```
 
 ---
-
-## 3. MERFISH
-
-**Data.** Two adjacent mouse hypothalamus sections (Slices 8 and 9, Mouse1) from the [SpaBEAT MERFISH dataset](https://zenodo.org/records/21319752): 11,483 cells, 155 genes, 15 cell types. Section is the batch; nothing is added. Batch separation is weak (within-cell-type batch ASW 0.0032).
-
-**Experiment.** Original AMICI vs. full AMICIBatch, three training seeds (22, 38, 42), neighbors restricted to the same section. With no ground truth, we measure held-out reconstruction MSE and how consistent the inferred interactions are across the two sections. Code: [`validation/sidd/experiments/merfish_real/`](validation/sidd/experiments/merfish_real/).
-
-**Results** (mean over three seeds)
-
-| Metric | AMICI | AMICIBatch |
-|---|---:|---:|
-| Test MSE (lower is better) | 0.2646 | 0.2629 |
-| Cross-section Spearman ρ | 0.480 | 0.778 |
-| Top-10 interaction overlap | 50.0% | 63.3% |
-
-Without residual centering, the gain mostly disappears (ρ = 0.557), so residual centering drives it. Higher consistency is not proof of more accurate interactions. [Full results](validation/sidd/results/published/merfish_real/).
-
----
-
-## Limitations
-
-- The per-batch baseline removes only a mean offset per (batch, cell type). It can't fully remove multiplicative or nonlinear effects, and it can also remove real biological differences when batch and tissue region overlap.
-- The current neighbor input centering gives every sender its receiver's batch. This is wrong for mixed-batch neighborhoods (about 50% of edges in the Xenium PC1 setup), so full-AMICIBatch Xenium results are exploratory. MERFISH is unaffected (same-section neighbors only).
-- 3ct and Xenium batch effects are simulated; MERFISH has no ground truth and uses two sections from one mouse.
 
 ## Contributors
 
 | Name | Contributions |
 |---|---|
-| Siddhartha Reddy | [e.g., Xenium and MERFISH experiments, AMICIBatch ablations] |
-| Carly Zhao | [e.g., AMICIBaseline, 3ct synthetic benchmark, tutorial] |
+| Siddhartha Reddy | [ ] |
+| Carly Zhao | [ ] |
 | Aditya Arun | [ ] |
 
 ## References
