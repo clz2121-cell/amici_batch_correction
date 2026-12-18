@@ -189,14 +189,6 @@ python experiments/carly_twoslice/summary.py
 
 ---
 
-## Contributors
-
-| Name | Contributions |
-|---|---|
-| Siddhartha Reddy | [ ] |
-| Carly Zhao | [ ] |
-| Aditya Arun | [ ] |
-
 ## References
 
 - Hong, J., Desai, K., et al. AMICI: Attention Mechanism Interpretation of Cell–cell Interactions. *bioRxiv* (2025). doi:10.1101/2025.09.22.677860
